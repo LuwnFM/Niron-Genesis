@@ -27,6 +27,7 @@ Tiny bootstrap tools, exact cardinality encoding and scalable native binary tool
 | [NiCE-Fusion L1](fusion/modules/README.md) | 1219 B | Indexed module placement |
 | [NiCE-Fusion P0](fusion/producer/README.md) | 952 B | Experimental named-module producer |
 | [NiCE-Fusion P1](fusion/producer/indexed/README.md) | 1050 B | Checked sorted-index name resolution |
+| [NiCE-Fusion P2](fusion/producer/sort/README.md) | 1295 B | Native disk index construction |
 
 Minimal + Unified = **3786 bytes**. F1-C remains the compact binary NAS profile; F2 is optional. Sizes are executable bytes, not RAM. NAS hosts: Linux x86-64; supported target subsets: x86-64 and AArch64. Seed also runs on Linux ARM64 and Windows x64.
 
@@ -94,8 +95,9 @@ Genesis is a bootstrap and binary tooling layer, not a complete commercial appli
 feeds L0 using fixed scratch space. [P0](fusion/producer/README.md)
 resolves names into L1 indices with fixed scratch, but quadratic search.
 [P1](fusion/producer/indexed/README.md) verifies a supplied sorted index
-and resolves names in O(S + R log(1+S)) name operations; index construction
-is not included.
+and resolves names in O(S + R log(1+S)) name operations. [P2](fusion/producer/sort/README.md)
+constructs the index natively in the required output file with fixed memory;
+P2+P1 includes sorting and resolution in O((S+R) log(1+S)) name operations.
 Crystal still needs a verified IR emitter; the native P0/L1/L0 chain is
 an experimental flat-image path, not a general compiler.
 
