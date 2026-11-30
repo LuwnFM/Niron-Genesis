@@ -46,3 +46,9 @@ jobs:
             objcopy -O binary -j .text /tmp/a.o /tmp/a.bin
             python -c "from pathlib import Path; assert Path('/tmp/a.bin').read_bytes() == bytes.fromhex(Path('genesis/$d/x86_64-linux.hex').read_text())"
           done
+      - name: Compact NAS differential regression and same-output benchmark
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 8
+        run: |
+          python tests/test_nas_optimized.py
+          python tests/benchmark_nas.py
