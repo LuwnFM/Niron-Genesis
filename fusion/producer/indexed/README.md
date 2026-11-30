@@ -29,4 +29,4 @@ One environment/workload, not a universal speed claim. Disk seeks/cache behaviou
 
 ## Reproduction and tests
 
-Canonical NAS0 and HEX; readable GNU assembly is an independent audit. Use G0 materialization or Unified NAS mode 0, as with P0. Run `python3 tests/test_fusion_producer_indexed.py` on Linux x86-64. Python is only an independent test oracle here, not the native production index builder. The Crystal emitter and bounded native index construction are still pending.
+Canonical NAS0 and HEX; readable GNU assembly is an independent audit. Use G0 materialization or Unified NAS mode 0, as with P0. Run `python3 tests/test_fusion_producer_indexed.py` on Linux x86-64. Python is only an independent test oracle here, not the native production index builder. [P2](../sort/README.md) provides bounded native index construction. The Crystal emitter is still pending.

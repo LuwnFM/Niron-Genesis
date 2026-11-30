@@ -51,3 +51,5 @@ Explicit 4352-byte stack frame, at most 16 bytes call scratch (excluding initial
 `python3 tests/test_fusion_producer.py` on Linux x86-64. Python, GNU as and objcopy are independent test oracles only. The fixture ELF writer is not Crystal.
 
 [P1 indexed profile](indexed/README.md) is the optional checked sorted-index variant. P0 remains the quadratic baseline.
+
+[P2 native index construction](sort/README.md) can generate the indexed input for P1 from the P0 input contract.
