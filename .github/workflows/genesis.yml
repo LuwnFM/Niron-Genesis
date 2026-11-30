@@ -71,3 +71,7 @@ jobs:
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
         run: python tests/test_nce_codecs.py
+      - name: NiCE-Adaptive A0 exact selection and canonical audit
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_nice_adaptive.py

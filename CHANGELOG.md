@@ -17,3 +17,5 @@ Historical versions are not part of the current minimum toolchain.
 - F1 binary record fusion: 3659 B, virtual intermediate caps, buffer role exchange, packed mnemonic expansions. NCB research model and finite representation checks.
 
 - NCE research: compare 13-bit split planes, prefix encoding and packed table headers. Publish optional F1-C (3636 B), retain 16-bit internal records; document measured selection.
+
+- NiCE-Adaptive A0: checked native selection and encoding across five representations, 1026-byte ELF, exact framed sizes and deterministic cost policy, canonical NAS0/HEX. No default-chain change.
