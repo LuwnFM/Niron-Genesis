@@ -36,3 +36,52 @@ load are uncontrolled. Differences between runs are expected. SIMD is
 not uniformly faster; Fast remains the general bulk default. Reproduce
 using `python tests/benchmark.py`; optionally supply a local Stage0
 executable using `--stage0 /path/to/hex0`. No competitor source copied.
+
+## Native NAS comparison (2026-11-30)
+
+All sizes are complete Linux x64 executable files. Local CPU Intel Xeon
+Platinum 8573C, GNU Binutils 2.44, seven runs, median wall-clock including
+process launch and file I/O. A workload repeats a near jump to the same
+defined label 1024 or 8192 times. Stage0 syntax uses :A and %A; NAS0 uses
+@00 and %00; GNU as uses {disp32} jmp start. Each output is compared
+against independently computed little-endian rel32 offsets (5120 or
+40960 bytes). NAS0 fits the 64 KiB input bound in both cases.
+
+| Tool | ELF bytes | 1024 jumps | 8192 jumps |
+|---|---:|---:|---:|
+| Stage0 hex1 | 622 | 5.7889 ms | 43.1101 ms |
+| Baseline NAS0 | 827 | 1.6232 ms | 1.5729 ms |
+| Compact NAS0 | 805 | 1.5905 ms | 1.6832 ms |
+| GNU as + objcopy | 795184 + 159568 | 6.2855 ms | 12.6653 ms |
+
+Stage0 image independently materialized from
+[upstream hex1_AMD64.hex0](https://github.com/oriansj/stage0-posix-amd64/blob/master/hex1_AMD64.hex0),
+SHA-256 c264a212d2b0e1f1bcf34217ed7876bb9324bd7e29cd902bb1cad4d9f45f1cf8.
+Use only trusted valid benchmark inputs with this historical competitor;
+its grammar and diagnostics differ. GNU as creates an object file,
+objcopy extracts .text, and library sizes are excluded. Results are not
+isolated parser costs; startup, input syntax and I/O paths differ.
+No competing code or binary is included in Genesis.
+
+CI run [46367225819](https://github.com/LuwnFM/Niron-Genesis/actions/runs/46367225819),
+separate environment, same seven-run rel32 workload:
+
+| Tool | 1024 jumps | 8192 jumps |
+|---|---:|---:|
+| Baseline NAS0 | 1.4913 ms | 1.6009 ms |
+| Compact NAS0 | 1.5399 ms | 1.5874 ms |
+| GNU as + objcopy | 3.9821 ms | 8.9248 ms |
+
+Full NAS3 -> NAS2 -> NAS1 -> NAS0 pipeline, 128 repetitions of movabs,
+store and add plus ret, exact 2689-byte output: baseline 1.7903 ms,
+compact 1.7608 ms (CI). This is effectively similar performance;
+no consistent speed gain is established by compacting the instructions.
+
+Run `python tests/benchmark_nas.py --stage0-hex1 /path/to/hex1`
+to compare local tools. Python is test-only. For context:
+[Helix trust chain](https://299bytes.com/trust-chain/) publishes hex0,
+hex1, hex2, catm and M0 sizes totaling 4423 B. The compact Genesis
+G0/NAS chain totals 4951 B, but the roles, macro and linker support
+and full compiler scope differ. [GNU as](https://sourceware.org/binutils/docs/as.html)
+and [NASM](https://www.nasm.us/doc/nasm01.html) are feature-rich general
+assemblers; no claim that Genesis replaces them.

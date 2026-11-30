@@ -78,13 +78,77 @@ x86-64 and AArch64. Seed images additionally exist for Linux AArch64
 (376 B) and Windows x64 (1536 B). Genesis is a raw bootstrap toolkit,
 not a complete assembler, linker, or verified source-language compiler.
 
+## Compact NAS profile
+
+The [optional compact stages](optimized/README.md) preserve the baseline
+grammar, limits and output bytes. They are checked against the baseline,
+GNU as and Clang; the original chain remains available.
+
+| Stage | Baseline ELF | Compact ELF |
+|---|---:|---:|
+| NAS0 | 827 B | 805 B |
+| NAS1 | 1344 B | 1335 B |
+| NAS2 | 1443 B | 1382 B |
+| NAS3 | 1213 B | 1179 B |
+| Minimal + NAS0–NAS3 | 5077 B | **4951 B** |
+
+The compact profile passed 5668 exact differential cases and 35804
+independent register/immediate/memory encoding checks; all three
+native reproductions of each stage match. No increased workspace.
+
 ## Performance
 
-For 1 MiB decoded data in one local file-I/O benchmark (median of five runs),
-Fast took 15.61 ms, SIMD 6.11 ms and GNU basenc 8.50 ms on dense HEX.
-Formatted HEX favored Fast: 20.26 ms versus SIMD 25.39 ms.
-These are measured results for a particular environment, not universal speed
-guarantees. See [methodology and competitor comparison](docs/BENCHMARKS.md).
+**Measured medians, milliseconds; smaller is faster.** Local Linux x86-64,
+Intel Xeon Platinum 8573C, file I/O and process startup included, exact
+output verified. Different workloads and revision-specific measurements
+must not be treated as universal speedups.
+
+| Dense HEX, decoded size | 16 KiB | 1 MiB |
+|---|---:|---:|
+| Minimal 250 B | 17.94 | 1002.00 |
+| Stage0 hex0 229 B | 16.47 | 994.87 |
+| Fast 319 B | 0.61 | 17.52 |
+| GNU basenc 9.7 | 3.05 | 7.67 |
+
+Five-run initial comparison. A separate five-run SIMD test measured
+6.105 ms for 1 MiB dense HEX, versus Fast 15.610 ms and GNU basenc 8.497 ms.
+Formatted input instead favored Fast (20.261 ms vs SIMD 25.393 ms).
+
+| Identical rel32 jumps | Complete ELF | 1024 | 8192 |
+|---|---:|---:|---:|
+| Stage0 hex1 | 622 B | 5.7889 | 43.1101 |
+| NAS0 baseline | 827 B | 1.6232 | 1.5729 |
+| NAS0 compact | 805 B | 1.5905 | 1.6832 |
+| GNU as 2.44 + objcopy | 954752 B combined | 6.2855 | 12.6653 |
+
+Seven-run local comparison, identical flat x86-64 machine bytes (5120 and
+40960 bytes). Stage0 uses filename arguments, NAS0 stdin/stdout, and GNU
+as writes an object before objcopy extracts .text. Dynamic libraries
+excluded from GNU tool sizes. Stage0 hex1 is smaller, but its label
+grammar, input/error behavior and supported fixups differ. GNU as and
+NASM cover much larger instruction sets and object formats. Helix's
+published five bootstrap rungs total 4423 B (different functionality).
+No full functional equivalence or world-record claim.
+
+The full NAS chain also has a measured benchmark; see
+[methodology and all medians](docs/BENCHMARKS.md). Reproduce with
+`python tests/benchmark_nas.py` (optionally `--stage0-hex1 /path/to/hex1`).
+
+## Where Genesis fits
+
+| Use case | Why Genesis | Boundary |
+|---|---|---|
+| Source bootstrap and audit | Tiny inspectable seed, deterministic native bytes, no libc/heap after initial materialization | Trust the initial byte writer, OS and CPU |
+| Custom compiler backend experiments | Named and numeric symbols, fixed relocation semantics, partial x64/AArch64 instruction encoders | Not a general assembler/linker; 64 KiB source/output and 256 symbols |
+| Small firmware / OS / binary fixtures | Generate flat bytes and test instruction encoding without a full external compiler | Host assembler is Linux x64; no firmware linker or flash tool |
+| Bulk HEX transport | Fast or SSE2 with strict syntax and bounded 4096 B buffer | No cryptographic authentication; discard output on errors |
+
+Strengths: compact size, explicit resource bounds, exact reproducibility,
+strict parsing, independent tests, offline use. Trade-offs: restricted ISA
+coverage, intermediate textual lowering in NAS1–NAS3, fixed prototype
+capacities, no general macros/object linker/debug information; the
+full pipeline pays process and intermediate parsing costs. No claim
+that Genesis is generally faster than production assemblers.
 
 ## Verification
 

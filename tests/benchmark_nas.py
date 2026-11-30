@@ -47,7 +47,7 @@ def main():
                     times.append((time.perf_counter()-start)*1000)
                     assert out.read_bytes()==expected
                 print("rel32",n,name,round(statistics.median(times),4),"ms",flush=True)
-        for n in (128,1024):
+        for n in (128,512):
             src=(b":start\n"+b"x64.movi:r0,000000000000002a x64.st:r0,r4,00000000 x64.add:r0,r1\n"*n+b"ret")
             # NAS stages have a 64 KiB source cap; benchmark must fit every stage.
             if len(src)>65536:
