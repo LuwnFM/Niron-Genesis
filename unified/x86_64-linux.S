@@ -387,7 +387,7 @@ n3_sp_adjust:
     jnz invalid
     shl eax,10
     or eax,r10d
-    jmp arm_emit
+    jmp n3_arm_emit
 n3_xop:
     xor r15d,r15d
 n3_op:
@@ -406,17 +406,97 @@ n3_operands:
     mov r11d,eax
     call comma
     test r15d,r15d
-    jz base_reg
+    jz n3_base_reg
     mov rdx,r12
     sub rdx,r8
     cmp rdx,2
     jb invalid
     cmp word ptr [r8],0x7073
-    jne base_reg
+    jne n3_base_reg
     add r8,2
     mov eax,31
-    jmp base_done
-base_n3_reg:
+    jmp n3_base_done
+n3_base_reg:
+    call n3_reg
+n3_base_done:
+    mov r9d,eax
+    call comma
+    test r15d,r15d
+    jnz n3_arm
+    mov ecx,8
+    call hexnum
+    push rax
+    mov eax,r9d
+    shr eax,3
+    mov edx,r11d
+    shr edx,3
+    shl edx,2
+    or eax,edx
+    or eax,0x48
+    shl r10d,8
+    or eax,r10d
+    mov edx,r11d
+    and edx,7
+    shl edx,3
+    or dl,0x80
+    and r9d,7
+    or edx,r9d
+    shl edx,16
+    or eax,edx
+    mov ecx,3
+    cmp r9d,4
+    jne n3_xemit
+    or eax,0x24000000
+    inc ecx
+n3_xemit:
+    call emit_bytes
+    pop rax
+    mov ecx,4
+    call emit_bytes
+    jmp next
+n3_arm:
+    mov ecx,4
+    call hexnum
+    movsx eax,ax
+    test eax,eax
+    js n3_arm_unscaled
+    test al,7
+    jnz n3_arm_unscaled
+    cmp eax,32760
+    ja invalid
+    shr eax,3
+    shl eax,10
+    shl r9d,5
+    or eax,r9d
+    or eax,r11d
+    cmp r10b,0x8b
+    jne n3_arm_store
+    or eax,0xf9400000
+    jmp n3_arm_emit
+n3_arm_store:
+    or eax,0xf9000000
+    jmp n3_arm_emit
+n3_arm_unscaled:
+    cmp eax,-256
+    jl invalid
+    cmp eax,255
+    jg invalid
+    and eax,0x1ff
+    shl eax,12
+    shl r9d,5
+    or eax,r9d
+    or eax,r11d
+    cmp r10b,0x8b
+    jne n3_arm_unscaled_store
+    or eax,0xf8400000
+    jmp n3_arm_emit
+n3_arm_unscaled_store:
+    or eax,0xf8000000
+n3_arm_emit:
+    mov ecx,4
+    call emit_bytes
+    jmp next
+n3_reg:
     test r15d,r15d
     jnz areg
     jmp xreg
