@@ -28,7 +28,7 @@ cheap aligned loads: (marker<<8)|payload, marker=0 for raw. A dense
 packing/unpacking, dense marker conversion, and tail bounds.
 For r raw records and s markers, virtual old NAS0 text length
 V=3r+4s<=65536. Physical F1 length B=2(r+s)<=43690. A 13-bit stream would
-occupy ceil(13(r+s)/8)<=35498. For raw-only data, an untagged byte array
+occupy ceil(13(r+s)/8)<=35499. For raw-only data, an untagged byte array
 is optimal at 8 bits per byte. Variable-length alternatives (escape,
 bitset or separate payload and sparse fixups) need their own overhead
 and worst-case accounting. This does not imply a 13-bit assembler.

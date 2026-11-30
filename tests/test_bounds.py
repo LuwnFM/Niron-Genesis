@@ -19,7 +19,7 @@ def main():
     for s in range(65536//4+1):
         r=(65536-4*s)//3
         assert 2*(r+s)<=43690
-        assert (13*(r+s)+7)//8<=35498
+        assert (13*(r+s)+7)//8<=35499
     # Finite byte-domain proof of disjoint bit insertion.
     for hi,lo in product(range(16),repeat=2):
         v=(hi<<4)|lo
