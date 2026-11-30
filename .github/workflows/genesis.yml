@@ -96,3 +96,7 @@ jobs:
       - name: Repository layout and archived source audit
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_repository_layout.py
+      - name: NiCE-Fusion U0 canonical direct-group regression
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_fusion_direct.py

@@ -41,3 +41,12 @@ precedence and exact outputs. L0 does not implement that transformation.
 For web/mobile/backend use, Niron SDO needs a complete source compiler,
 platform ABI/runtime interfaces, packages and deployment targets;
 Genesis is the reproducible bootstrap and binary tooling layer.
+
+## U0 direct fusion
+
+[U0](../fusion/direct/README.md) already eliminates generated HEX
+expansions at both upper-stage boundaries with one-byte cardinality
+tags and a shared virtual budget. Remaining textual tokens and
+multiple passes still exist; the old NAS source limits are unchanged.
+Measured 3913 B and 16.4% lower mixed-workload wall time than F2 in
+one CI run, but not a universal improvement. Keep it optional.

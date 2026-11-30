@@ -22,6 +22,7 @@ Tiny bootstrap tools, exact cardinality encoding and scalable native binary tool
 | [Unified NAS](unified/README.md) | 3536 B | Smallest complete NAS profile |
 | [F1-C](fused/compact/README.md) | 3636 B | Binary records and compact tables |
 | [F2-Sparse](fused/sparse/README.md) | 3842 B | Raw bytes and separate relocation events |
+| [NiCE-Fusion U0](fusion/direct/README.md) | 3913 B | Binary groups across upper NAS stages |
 | [NiCE-Fusion Link L0](fusion/link/README.md) | 937 B | Streaming global relocations |
 
 Minimal + Unified = **3786 bytes**. F1-C remains the compact binary NAS profile; F2 is optional. Sizes are executable bytes, not RAM. NAS hosts: Linux x86-64; supported target subsets: x86-64 and AArch64. Seed also runs on Linux ARM64 and Windows x64.
@@ -60,6 +61,7 @@ Separate five-run test: SIMD 6.105 ms, Fast 15.610 ms, GNU basenc 8.497 ms. Form
 | Archived F1 | 3659 B | 3909 B |
 | F1-C | 3636 B | 3886 B |
 | F2-Sparse | 3842 B | 4092 B |
+| NiCE-Fusion U0 | 3913 B | 4163 B |
 
 ## NiCE — Niron Cardinality Encoding
 
@@ -81,7 +83,7 @@ Exact, lossless representation selection by state cardinality, context and measu
 
 ## NiCE-Fusion and scalability
 
-The F3 successor direction is **NiCE-Fusion**. Link L0 removes fixed 64 KiB / 256-symbol caps for a prelaid binary image, with 4 KiB transfer buffer and explicit output budget. Verified 1 MiB, 10001 symbols, 10000 fixups; native cross-region call. NAS source limits remain. Full object linking, expanded ISA, debug information and direct NAS2/NAS3 fusion are still planned.
+The F3 successor direction is **NiCE-Fusion**. U0 bypasses generated HEX at both upper NAS boundaries, preserving public modes and virtual capacity. It remains optional. Link L0 removes fixed 64 KiB / 256-symbol caps for a prelaid binary image, with 4 KiB transfer buffer and explicit output budget. Verified 1 MiB, 10001 symbols, 10000 fixups; native cross-region call. NAS source limits remain. Full object linking, expanded ISA, debug information and complete elimination of textual tokens are still planned.
 
 Genesis is a bootstrap and binary tooling layer, not a complete commercial application compiler. [Scaling roadmap](docs/SCALING.md) · [Niron SDO](https://github.com/LuwnFM/Niron-SDO).
 
