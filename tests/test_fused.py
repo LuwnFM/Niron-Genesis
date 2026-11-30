@@ -14,7 +14,7 @@ def run(path, data, mode=None):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
-        src=ROOT/"fused/x86_64-linux"
+        src=ROOT/"archive/f1/x86_64-linux"
         sp.run(["as","--64","-o",str(folder/"audit.o"),str(src.with_suffix(".S"))],check=True)
         sp.run(["objcopy","-O","binary","-j",".text",str(folder/"audit.o"),str(folder/"audit")],check=True)
         assert not sp.check_output(["nm","-u",str(folder/"audit.o")],text=True).strip()

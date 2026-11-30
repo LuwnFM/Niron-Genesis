@@ -202,7 +202,7 @@ io_error:
 finish:
     mov eax,60
     syscall
-/* Existing trusted NCE encoders, only reached after validation. */
+/* Existing trusted NiCE encoders, only reached after validation. */
 prefix_encode:
     xor r8d,r8d
     xor r9d,r9d

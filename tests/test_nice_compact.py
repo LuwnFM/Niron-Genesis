@@ -1,4 +1,4 @@
-"""NCE candidates: independent finite model and native exact differential tests."""
+"""NiCE candidates: independent finite model and native exact differential tests."""
 from itertools import product
 from pathlib import Path
 import random
@@ -45,7 +45,7 @@ def prove():
     assert len(codes)==5376
     for code in codes:
         assert all(code[:i] not in codes for i in range(1,len(code)))
-    print("NCE proof: 43008 rank/value/phase cases, prefix-free escape, exact bounds",flush=True)
+    print("NiCE proof: 43008 rank/value/phase cases, prefix-free escape, exact bounds",flush=True)
 
 def build(folder,profile):
     src=ROOT/"fused/compact/x86_64-linux"
@@ -74,7 +74,7 @@ def main():
     prove()
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
-        f1=materialize(folder/"f1",bytes.fromhex((ROOT/"fused/x86_64-linux.hex").read_text()))
+        f1=materialize(folder/"f1",bytes.fromhex((ROOT/"archive/f1/x86_64-linux.hex").read_text()))
         tools={p:build(folder,p) for p in ("headers",)}
         cases=0
         def compare(data):

@@ -131,6 +131,6 @@ STOKE (bounded/stochastic superoptimization),
 https://arxiv.org/abs/1211.0557 . These are research references, not
 production dependencies. No claim of novelty of standard theorems.
 
-## Experimental NCE validation
+## Experimental NiCE validation
 
-See [NCE](NCE.md) for measured native profiles, fixed-width and contextual bounds, actual workspace versus encoded payload, and the selection decision. F1-C is smaller and faster on measured raw/mixed inputs; 13-bit and escape representations remain experimental. No absolute optimum is established.
+See [NiCE](NICE.md) for measured native profiles, fixed-width and contextual bounds, actual workspace versus encoded payload, and the selection decision. F1-C is smaller and faster on measured raw/mixed inputs; 13-bit and escape representations remain experimental. No absolute optimum is established.

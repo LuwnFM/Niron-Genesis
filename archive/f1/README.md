@@ -36,4 +36,4 @@ all three jobs green; 1282 differential input scenarios, five modes,
 
 These are single-environment measurements, not guaranteed improvements.
 The added 123 executable bytes may not be worthwhile for all profiles.
-See [NCB](../docs/COMPUTATIONAL_BOUNDS.md) for lower bounds and future work.
+See [NCB](../../docs/COMPUTATIONAL_BOUNDS.md) for lower bounds and future work.

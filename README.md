@@ -54,169 +54,41 @@ materialization. Exit statuses: 0 success, 1 I/O error, 2 malformed input.
 Discard partial output after failure. The default Linux SIGPIPE disposition
 can also terminate the process.
 
-## Bootstrap chain
+## Assembler profiles
 
-```mermaid
-flowchart LR
-  G0["G0 · HEX"] --> NAS0["NAS0 · fixups"]
-  NAS0 --> NAS1["NAS1 · symbols"]
-  NAS1 --> NAS2["NAS2 · operands"]
-  NAS2 --> NAS3["NAS3 · memory"]
-  NAS3 --> N["Native machine bytes"]
-```
-
-| Stage | Native Linux x64 image | Responsibility |
+| Linux x86-64 profile | ELF size | Role |
 |---|---:|---|
-| [NAS0](genesis/assembler/README.md) | 827 B | Raw bytes, numeric labels and relocation fixups |
-| [NAS1](genesis/nas1/README.md) | 1344 B | Named labels and limited mnemonics |
-| [NAS2](genesis/nas2/README.md) | 1443 B | Register and immediate instruction encoding |
-| [NAS3](genesis/nas3/README.md) | 1213 B | Memory operands and stack operations |
+| [NAS0–NAS3](genesis/assembler/README.md) | 4827 B | Four independently auditable bootstrap stages |
+| [Compact NAS0–NAS3](optimized/README.md) | 4701 B | Smaller byte-equivalent stages |
+| [Unified NAS](unified/README.md) | 3536 B | Smallest complete NAS profile, five modes |
+| [F1-C](fused/compact/README.md) | 3636 B | Binary records and NiCE-packed table headers |
+| [F2-Sparse](fused/sparse/README.md) | 3842 B | Separate raw bytes and sparse relocation events |
 
-Minimal + NAS0–NAS3 totals **5077 bytes**, excluding optional decoders.
-The assembler host is Linux x86-64; supported instruction subsets target
-x86-64 and AArch64. Seed images additionally exist for Linux AArch64
-(376 B) and Windows x64 (1536 B). Genesis is a raw bootstrap toolkit,
-not a complete assembler, linker, or verified source-language compiler.
+The 250 B G0 seed brings Unified NAS's total bootstrap size to **3786 B**.
+The NAS tools run on Linux x86-64 and encode subsets of x86-64 and
+AArch64. Each assembly retains stage-specific 64 KiB capacities and
+256-symbol limits. See the [benchmarks](docs/BENCHMARKS.md) for workload
+and tool comparisons and the [archive](archive/README.md) for the original
+F1 and older seeds.
 
-## Compact NAS profile
+## NiCE and NiCE-Fusion
 
-The [optional compact stages](optimized/README.md) preserve the baseline
-grammar, limits and output bytes. They are checked against the baseline,
-GNU as and Clang; the original chain remains available.
+[NiCE](docs/NICE.md) (Niron Cardinality Encoding) describes exact
+representations for finite instruction and relocation data. The
+[variant comparison](docs/NICE_VARIANTS.md) covers individual formats,
+measured trade-offs and NiCE-Adaptive A0–A2.
 
-| Stage | Baseline ELF | Compact ELF |
-|---|---:|---:|
-| NAS0 | 827 B | 805 B |
-| NAS1 | 1344 B | 1335 B |
-| NAS2 | 1443 B | 1382 B |
-| NAS3 | 1213 B | 1179 B |
-| Minimal + NAS0–NAS3 | 5077 B | **4951 B** |
-
-The compact profile passed 5668 exact differential cases and 35804
-independent register/immediate/memory encoding checks; all three
-native reproductions of each stage match. No increased workspace.
-
-## Unified NAS
-
-[Unified NAS](unified/README.md) combines all four compact stages into
-a single **3536-byte** ELF; with Minimal the bootstrap chain is **3786 B**.
-Modes 0–3 preserve each stage's interface, mode a emits the final
-machine bytes in one process. It reuses fixed storage and shared parsers,
-retaining intermediate limits and validation. The separate chain remains
-available. [Mathematical model](docs/UNIFIED_MODEL.md).
-
-| Mixed instruction groups | Separate compact chain | Unified |
-|---|---:|---:|
-| 128 | 1.7219 ms | 0.7407 ms |
-| 512 | 3.1147 ms | 1.9471 ms |
-
-Seven-run CI medians, identical output, startup and pipe I/O included.
-Intermediate text still exists; this is shared-kernel composition,
-not full single-pass fusion.
-
-## Binary fusion F1
-
-[Optional F1](fused/README.md) (3659 B) replaces the final internal HEX
-stream with typed binary records and swaps buffers without copying.
-NAS0–NAS3 standalone modes remain intact. Unified (3536 B) remains the
-smallest full profile. F1 is slightly faster in the measured workload;
-see [computational bounds](docs/COMPUTATIONAL_BOUNDS.md) for exact
-representation limits, physical cost models and CPU-specific selection.
-
-## Cardinality encoding (NCE)
-
-[F1-C](fused/compact/README.md) (3636 B) packs bounded table fields and
-skips impossible mnemonic matches. Raw and mixed input are faster
-in the measured workload; 13-bit relocation packing remains experimental
-(3806 B) and does not reduce reserved stack yet.
-[Proofs, tradeoffs and measured medians](docs/NCE.md). Optional [block and prefix research](docs/NCE_BLOCKS.md) compares 9/14-bit, sparse-mask and base-21 native kernels without changing the trusted chain.
-
-## Performance
-
-**Measured medians, milliseconds; smaller is faster.** Local Linux x86-64,
-Intel Xeon Platinum 8573C, file I/O and process startup included, exact
-output verified. Different workloads and revision-specific measurements
-must not be treated as universal speedups.
-
-| Dense HEX, decoded size | 16 KiB | 1 MiB |
-|---|---:|---:|
-| Minimal 250 B | 17.94 | 1002.00 |
-| Stage0 hex0 229 B | 16.47 | 994.87 |
-| Fast 319 B | 0.61 | 17.52 |
-| GNU basenc 9.7 | 3.05 | 7.67 |
-
-Five-run initial comparison. A separate five-run SIMD test measured
-6.105 ms for 1 MiB dense HEX, versus Fast 15.610 ms and GNU basenc 8.497 ms.
-Formatted input instead favored Fast (20.261 ms vs SIMD 25.393 ms).
-
-| Identical rel32 jumps | Complete ELF | 1024 | 8192 |
-|---|---:|---:|---:|
-| Stage0 hex1 | 622 B | 5.7889 | 43.1101 |
-| NAS0 baseline | 827 B | 1.6232 | 1.5729 |
-| NAS0 compact | 805 B | 1.5905 | 1.6832 |
-| GNU as 2.44 + objcopy | 954752 B combined | 6.2855 | 12.6653 |
-
-Seven-run local comparison, identical flat x86-64 machine bytes (5120 and
-40960 bytes). Stage0 uses filename arguments, NAS0 stdin/stdout, and GNU
-as writes an object before objcopy extracts .text. Dynamic libraries
-excluded from GNU tool sizes. Stage0 hex1 is smaller, but its label
-grammar, input/error behavior and supported fixups differ. GNU as and
-NASM cover much larger instruction sets and object formats. Helix's
-published five bootstrap rungs total 4423 B (different functionality).
-No full functional equivalence or world-record claim.
-
-A separate CI run measured the whole mixed-instruction pipeline
-(NAS3 → NAS2 → NAS1 → NAS0) against GNU as + objcopy:
-
-| Repetitions of movabs/store/add | 128 | 512 |
-|---|---:|---:|
-| Original NAS chain | 1.3069 ms | 2.5039 ms |
-| Compact NAS chain | 1.3244 ms | 2.4439 ms |
-| GNU as + objcopy | 3.1756 ms | 4.2351 ms |
-
-Seven-run CI medians, identical 2689/10753-byte outputs; see
-[methodology, per-stage medians and all results](docs/BENCHMARKS.md). Reproduce with
-`python tests/benchmark_nas.py` (optionally `--stage0-hex1 /path/to/hex1`).
-
-## Where Genesis fits
-
-| Use case | Why Genesis | Boundary |
-|---|---|---|
-| Source bootstrap and audit | Tiny inspectable seed, deterministic native bytes, no libc/heap after initial materialization | Trust the initial byte writer, OS and CPU |
-| Custom compiler backend experiments | Named and numeric symbols, fixed relocation semantics, partial x64/AArch64 instruction encoders | Not a general assembler/linker; 64 KiB source/output and 256 symbols |
-| Small firmware / OS / binary fixtures | Generate flat bytes and test instruction encoding without a full external compiler | Host assembler is Linux x64; no firmware linker or flash tool |
-| Bulk HEX transport | Fast or SSE2 with strict syntax and bounded 4096 B buffer | No cryptographic authentication; discard output on errors |
-
-Strengths: compact size, explicit resource bounds, exact reproducibility,
-strict parsing, independent tests, offline use. Trade-offs: restricted ISA
-coverage, intermediate textual lowering in NAS1–NAS3, fixed prototype
-capacities, no general macros/object linker/debug information; the
-full pipeline pays process and intermediate parsing costs. No claim
-that Genesis is generally faster than production assemblers.
+[NiCE-Fusion](docs/SCALING.md) is the name of the former F3 research
+direction. Its [native L0 relocator](fusion/link/README.md) applies
+checked fixups to flat images with 64-bit offsets. The [L1 module
+driver](fusion/README.md) aligns independently assembled inputs, resolves
+names and feeds L0. Builds can span the per-unit NAS limits. The scaling
+roadmap covers object formats, source-level debugging and broader ISA and
+platform support.
 
 ## Verification
 
-Canonical executable HEX images are the bootstrap source of truth.
-NAS sources and readable assembly audit descriptions are checked independently.
-Python, GNU as and Clang are test-only tools. CI tests native seeds on
-Linux x86-64/AArch64 and Windows x64; ISA oracles on Linux x86-64.
-The [history](history/README.md) preserves previous 331-byte and 255-byte
-seeds without including them in the current chain.
-
-Genesis originates in [Niron SDO](https://github.com/LuwnFM/Niron-SDO),
-an experimental systems language. Crystal executable writers and semantic
-verification remain in that project. Genesis can be used without it.
-
-## NiCE-Adaptive
-
-[NiCE-Adaptive A0](adaptive/README.md) is a 1026-byte native selector/encoder for five exact representations with a checked frame-size budget, allowed format mask and caller-supplied cost estimates. [Model and next steps](docs/NICE_ADAPTIVE.md). [A1](adaptive/decode/README.md) adds an 808-byte checked decoder. Experimental, not a replacement for F1-C.
-
-The [F1-16 dispatch audit](docs/F1_DISPATCH.md) evaluates direct loads,
-LODSW and sign-bit layouts against F1-C with measured medians. No
-consistent speed advantage was found; F1-C remains unchanged.
-
-[NiCE-Adaptive A2](adaptive/blocks/README.md) adds exact size-first block selection with global fallback (1199 B encoder / 878 B decoder). No change to F1-C.
-
-## Sparse relocation fusion
-
-[Optional F2-Sparse](fused/sparse/README.md) (3842 B) separates raw bytes from offset-indexed relocation events and avoids re-reading raw bytes on the second pass. Measured modest improvements on raw/mixed inputs and real canonical Genesis images, but slower dense jumps and +206 B over F1-C. F1-C remains unchanged.
+The canonical HEX images are audited against assembly sources and checked
+for native reproduction. [CI](.github/workflows/genesis.yml) tests G0 on
+Linux x86-64/AArch64 and Windows x64, and runs NAS and relocation tests on
+Linux x86-64. Genesis originated in [Niron SDO](https://github.com/LuwnFM/Niron-SDO).

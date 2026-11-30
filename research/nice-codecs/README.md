@@ -1,4 +1,4 @@
-# NCE block and prefix kernels
+# NiCE block and prefix kernels
 
 Experimental native SysV x86-64 functions, not standalone assemblers.
 All seven functions occupy 602 flat machine bytes; SHA-256
@@ -8,9 +8,9 @@ object used by the Python test harness is not a production dependency.
 
 | Kernel | Encode bytes | Decode bytes |
 |---|---:|---:|
-| NCE-P (9/14) | 119 | 102 |
-| NCE-M8 | 97 | 87 |
-| NCE-B5/64 | 95 | 85 |
+| NiCE-P (9/14) | 119 | 102 |
+| NiCE-M8 | 97 | 87 |
+| NiCE-B5/64 | 95 | 85 |
 
 Plain 16-bit copy is 17 B. Mask encoder saves/restores RBX (8 B stack);
 other kernels have no explicit stack except the call ABI return address.
@@ -30,6 +30,6 @@ detection; no integration into F1-C, no stack budget reduction in NAS.
 For distribution, a separate checked length/tag/tail parser is required.
 Do not expose these kernels as a safe untrusted wire decoder.
 
-Run `python tests/test_nce_codecs.py` on Linux x86-64 for byte comparison,
+Run `python tests/test_nice_codecs.py` on Linux x86-64 for byte comparison,
 boundary and native round-trip tests plus local benchmark.
-See [block and entropy model](../../docs/NCE_BLOCKS.md).
+See [block and entropy model](../../docs/NICE_BLOCKS.md).

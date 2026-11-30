@@ -1,43 +1,51 @@
-# NiCE-Fusion: scaling beyond the seed
+# NiCE-Fusion
 
-NiCE-Fusion is the successor research direction to F2-Sparse (formerly
-planned as F3). Keep the minimal, reproducible seed and existing NAS
-contracts. A scalable toolchain is a separate layer, not a promise that
-a 3.5 KiB bootstrap assembler already replaces NASM/LLVM.
+NiCE-Fusion is the project name for the former F3 direction. It covers
+two related tracks: compiling larger programs from bounded units, and
+fusing NAS passes through a typed instruction representation. The
+scaling track now has a native relocation kernel and a hosted driver.
 
-## Stages
+## Building past the local NAS limits
 
-| Constraint | Approach | Status |
+| Constraint | Implemented | Next step |
 |---|---|---|
-| 64 KiB source/output | Stream bounded local units, link using global offsets and a caller budget | L0 flat-image relocation implemented; unit producer pending |
-| 256 labels | Local compact label IDs; global indexed symbol directory on disk | L0 accepts u64 indexed symbol table; name resolution pending |
-| Limited ISA | Shared verified instruction descriptors, independently audit opcode coverage | Existing subsets only |
-| No linker | Sections, imports/exports, symbols, alignment, relocation ranges, object/executable writers | L0 prelaid flat image; full linker pending |
-| No debug info | Optional source map in a separate file; DWARF/CodeView later | Planned |
-| Commercial integration | ABI, ELF/COFF/Mach-O/Wasm where appropriate, libraries, diagnostics and tooling | Planned, separate from seed |
+| 64 KiB source/output per NAS unit | [L1](../fusion/README.md) lays out separately assembled flat modules with checked 64-bit offsets and an explicit image budget | Emit module records directly from NAS or Niron SDO so builds can split units at function or section boundaries |
+| 256 NAS symbols per unit | L1 assigns global indices for local definitions and exported names; [L0](../fusion/link/README.md) checks the indexed directory | Add a versioned on-disk object format and indexed symbol storage for large hosted builds |
+| Flat images only | L0 applies checked ABS64, x86 relative fields and AArch64 branches; L1 resolves module references | Add section permissions, entry points and addends, then emit ELF on Linux and COFF for Windows toolchain integration |
+| Restricted x86-64 and AArch64 instruction subsets | The existing audited NAS subsets remain available | Extend per-target instruction tables with independent encoding oracles; plan checked thunks for branch targets beyond immediate range |
+| No source-level debug information | Module offsets survive up to layout | Carry source spans and instruction offsets through relocation; emit a source-map sidecar first, then DWARF or CodeView for the selected target |
 
-L0 reads the immutable flat manifest by offset, so scratch space is
-independent of input size and symbol count. It validates relocation
-intervals and symbol offsets before emission, then streams raw gaps
-and applies fixups. No global tick or heap. Size arithmetic and
-actual OS file limits still apply. Not a complete linker: placement,
-symbol resolution across independently compiled objects and section
-format emission remain separate work. Do not equate wider indices
-with typed pointers at the source-language level.
+L1 aligns the absolute load address of each module. For base address
+`B`, previous end offset `E` and power-of-two alignment `A`, its start
+offset is `align_up(B + E, A) - B`. A symbol at local offset `q`
+gets the start offset plus `q`. A REL32 at field offset `p` stores
+`symbol_offset - (p + 4)` only if it fits a signed 32-bit field.
+L0 validates offsets and patches before streaming the image. Its fixed
+native scratch is 4224 bytes plus up to 16 bytes call scratch. The
+hosted driver's metadata, temporary disk and image budget are
+documented in the [L1 contract](../fusion/README.md).
 
-For each local unit j, let L_j be its size and A_j its alignment.
-Global base P_j=align_up(P_{j-1}+L_{j-1},A_j), with checked addition.
-For a symbol at local offset q, S=P_j+q. A global REL32 fixup at
-field position p uses S-(p+4), with signed range validation.
-Use local dense indices with NiCE widths; widen only the global
-directory where required. For large targets, use streaming indexed
-IR, explicit workspace and disk budgets, no hidden dynamic heap.
-Code placement and relocation overflow must be checked, not truncated.
-ARM long branches and x64 branch islands are future layout transforms.
+## NAS pass fusion
 
-The next fusion work removes NAS2/NAS3 textual boundaries by emitting
-typed instruction records directly, preserving legacy stage error
-precedence and exact outputs. L0 does not implement that transformation.
-For web/mobile/backend use, Niron SDO needs a complete source compiler,
-platform ABI/runtime interfaces, packages and deployment targets;
-Genesis is the reproducible bootstrap and binary tooling layer.
+Replace the NAS2/NAS3 text handoffs with typed instruction and relocation
+records. Resolve operands through one checked encoder and measure the
+end-to-end size, scratch and throughput against Unified, F1-C and
+F2-Sparse. Preserve exact output and legacy stage error ordering.
+[NiCE-Adaptive](NICE_ADAPTIVE.md) is a candidate for transport or storage
+of typed records after measuring conversion and decoding costs; the
+current module driver uses the L0 offset table and flat bytes. The
+earlier F3 target of an assembler image below 3536 bytes is a research
+goal. L0's 937 bytes measure only the relocation executable.
+
+## Application toolchains
+
+For a hosted backend, start with Linux ELF and a C ABI module that
+links against an existing runtime. On Windows, add COFF output and let
+the system linker produce a PE executable. Validate stack alignment,
+calling convention, sections, symbol visibility and debugger source
+locations with a small cross-language program on each target. For web,
+add a WebAssembly target and explicit host imports. For mobile, target
+the applicable SDK and ABI through its native build and packaging
+tools. These targets also need a source compiler, runtime bindings,
+dependency management and build tooling in [Niron SDO](https://github.com/LuwnFM/Niron-SDO).
+The Genesis seed remains the reproducible entry point into the toolchain.
