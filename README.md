@@ -17,12 +17,12 @@ Minimal bootstrap, assembler, lossless encodings and native binary tooling.
 | [G0](genesis/seed/README.md) | Strict streaming HEX to bytes; 250 B Linux x64 | Linux x64/ARM64, Windows x64 |
 | [Fast](genesis/fast/README.md) / [SIMD](genesis/simd/README.md) | Buffered or SSE2 HEX decoding | Linux x64 |
 | [Unified NAS](unified/README.md) | Compact assembler; 3536 B | Linux x64 |
-| [F1-C](fused/compact/README.md), [F2-Sparse](fused/sparse/README.md), [U0](fusion/direct/README.md) | Alternative assembler profiles | Linux x64 |
+| [F1-C](fused/compact/README.md), [F2-Sparse](fused/sparse/README.md), [U0](fusion/direct/README.md) | Alternative assembler profiles | Linux x64; [U0 Windows x64](host/windows/README.md) |
 | [P0](fusion/producer/README.md), [P1](fusion/producer/indexed/README.md), [P2](fusion/producer/sort/README.md) | Named modules, index resolution and construction | Linux x64 |
 | [L1](fusion/modules/README.md) / [L0](fusion/link/README.md) | Flat-image layout and relocations | Linux x64 |
 | [NiCE-Adaptive](adaptive/README.md) / [A2](adaptive/blocks/README.md) | Checked lossless record encoding/decoding | Linux x64 |
 
-NAS encodes supported x86-64/AArch64 instructions. These tools can be used independently for bootstrap, binary generation and flat images; they are not a full language compiler, OS or ELF/COFF object linker. Native executable sizes exclude OS memory and working buffers.
+NAS encodes supported x86-64/AArch64 instructions. U0 runs natively on Windows x64 (no WSL or CRT); P0–P2/L0/L1 still require Linux x64. These tools can be used independently for bootstrap, binary generation and flat images; they are not a full language compiler, OS or ELF/COFF object linker. Native executable sizes exclude OS memory and working buffers.
 
 ## Quick start
 

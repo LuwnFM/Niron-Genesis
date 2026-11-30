@@ -114,6 +114,11 @@
       "linux-x86_64",
       "nice-blocks-decode",
       "adaptive/blocks/decode/x86_64-linux.hex"
+    ],
+    [
+      "windows-x86_64",
+      "nas-u0.exe",
+      "host/windows/x86_64-windows.hex"
     ]
   ],
   "extras": []

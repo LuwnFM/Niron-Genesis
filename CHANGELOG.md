@@ -37,3 +37,5 @@ Historical versions are not part of the current minimum toolchain.
 - NiCE-Fusion P1: optional 1050 B indexed producer, checked sorted symbol-ID permutation and binary search, exact P0/L1 output, 10k symbols/relocations. Index construction and Crystal emitter pending.
 
 - NiCE-Fusion P2: 1295 B native in-place disk heapsort, checked NIRONP1 → NIRONP2 construction, constant explicit memory, 10k symbols/relocations, same-output P0/P2+P1 comparison and independent audit. Crystal emitter/binder pending.
+
+- Native Windows x64 U0 host: shared NAS kernel, PE32+ WinAPI adapter, canonical 9216 B image, 1045 native differential scenarios, binary handle and broken-output tests. Linux ARM64 NAS and Windows module linking remain pending.
