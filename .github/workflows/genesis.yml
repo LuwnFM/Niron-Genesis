@@ -26,6 +26,7 @@ jobs:
         timeout-minutes: 5
         if: matrix.target == 'x86_64-linux'
         run: |
+          python tests/test_history.py
           python tests/test_seed_fast.py
           python tests/test_seed_simd.py
       - name: Reproduce native NAS stages and compare ISA encodings
