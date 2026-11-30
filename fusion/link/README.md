@@ -31,4 +31,5 @@ No authentication, no executable format or debug information emitted.
 Materialize with G0; reproduce with Unified NAS0; independent .S audit.
 Locally tested 1 MiB, 10001 symbols, 10000 fixups and 563 differential
 and boundary scenarios. The tool works with prelaid records, not NAS
-source text: producing these records from modules is the next stage.
+source text. [L1](../modules/README.md) generates these records from
+indexed flat modules.

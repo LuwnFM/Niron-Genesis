@@ -29,3 +29,5 @@ Historical versions are not part of the current minimum toolchain.
 - NiCE-Fusion Link L0: 937 B streaming prelaid relocation layer, tested beyond legacy 64 KiB/256-symbol caps. Archive historical seeds, standalone compact baselines and F1; rename NiCE documentation/code paths and retain regression tests.
 
 - NiCE-Fusion U0: 3913-byte optional profile, one-byte group tags, shared remaining virtual budget, binary groups across NAS3/NAS2/NAS1 and sparse relocation pass.
+
+- NiCE-Fusion L1: native indexed module placement, checked alignment and module-local patch bounds, emitting an L0 manifest without a hosted runtime.
