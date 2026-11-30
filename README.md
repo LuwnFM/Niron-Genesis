@@ -6,7 +6,7 @@
 
 Tiny bootstrap tools, exact cardinality encoding and scalable native binary tooling.
 
-[![Native CI](https://github.com/LuwnFM/Niron-Genesis/actions/workflows/genesis.yml/badge.svg)](https://github.com/LuwnFM/Niron-Genesis/actions/workflows/genesis.yml)
+[![Native CI](https://github.com/luwn-dev/Niron-Genesis/actions/workflows/genesis.yml/badge.svg)](https://github.com/luwn-dev/Niron-Genesis/actions/workflows/genesis.yml)
 
 [Русский](README.ru.md) · [Documentation](docs/README.md) · [Benchmarks](docs/BENCHMARKS.md)
 
@@ -24,6 +24,8 @@ Tiny bootstrap tools, exact cardinality encoding and scalable native binary tool
 | [F2-Sparse](fused/sparse/README.md) | 3842 B | Raw bytes and separate relocation events |
 | [NiCE-Fusion U0](fusion/direct/README.md) | 3913 B | Binary groups across upper NAS stages |
 | [NiCE-Fusion Link L0](fusion/link/README.md) | 937 B | Streaming global relocations |
+| [NiCE-Fusion L1](fusion/modules/README.md) | 1219 B | Indexed module placement |
+| [NiCE-Fusion P0](fusion/producer/README.md) | 952 B | Experimental named-module producer |
 
 Minimal + Unified = **3786 bytes**. F1-C remains the compact binary NAS profile; F2 is optional. Sizes are executable bytes, not RAM. NAS hosts: Linux x86-64; supported target subsets: x86-64 and AArch64. Seed also runs on Linux ARM64 and Windows x64.
 
@@ -85,11 +87,13 @@ Exact, lossless representation selection by state cardinality, context and measu
 
 The F3 successor direction is **NiCE-Fusion**. U0 bypasses generated HEX at both upper NAS boundaries, preserving public modes and virtual capacity. It remains optional. Link L0 removes fixed 64 KiB / 256-symbol caps for a prelaid binary image, with 4 KiB transfer buffer and explicit output budget. Verified 1 MiB, 10001 symbols, 10000 fixups; native cross-region call. NAS source limits remain. Full object linking, expanded ISA, debug information and complete elimination of textual tokens are still planned.
 
-Genesis is a bootstrap and binary tooling layer, not a complete commercial application compiler. [Scaling roadmap](docs/SCALING.md) · [Niron SDO](https://github.com/LuwnFM/Niron-SDO).
+Genesis is a bootstrap and binary tooling layer, not a complete commercial application compiler. [Scaling roadmap](docs/SCALING.md) · [Niron SDO](https://github.com/luwn-dev/Niron-SDO).
 
 [Native L1](fusion/modules/README.md) places indexed flat modules and
-feeds L0 using fixed scratch space. Crystal integration requires a
-producer that emits the bundle and resolves names.
+feeds L0 using fixed scratch space. [P0](fusion/producer/README.md)
+resolves names into L1 indices with fixed scratch, but quadratic search.
+Crystal still needs a verified IR emitter; the native P0/L1/L0 chain is
+an experimental flat-image path, not a general compiler.
 
 ## Repository
 
