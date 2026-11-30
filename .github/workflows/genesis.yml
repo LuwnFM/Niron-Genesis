@@ -14,6 +14,7 @@ jobs:
             target: aarch64-linux
           - runner: windows-2022
             target: x86_64-windows
+    timeout-minutes: 15
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -22,12 +23,14 @@ jobs:
           python-version: '3.12'
       - run: python tests/test_seed.py ${{ matrix.target }}
       - name: Native decoder regression and historical audit
+        timeout-minutes: 5
         if: matrix.target == 'x86_64-linux'
         run: |
           python tests/test_seed_fast.py
           python tests/test_seed_simd.py
           python tests/test_history.py
       - name: Reproduce native NAS stages and compare ISA encodings
+        timeout-minutes: 8
         if: matrix.target == 'x86_64-linux'
         run: |
           python tests/test_g1.py
