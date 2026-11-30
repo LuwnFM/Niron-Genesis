@@ -1,0 +1,45 @@
+name: Native Genesis CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  seed:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-linux
+          - runner: ubuntu-24.04-arm
+            target: aarch64-linux
+          - runner: windows-2022
+            target: x86_64-windows
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/test_seed.py ${{ matrix.target }}
+      - name: Native decoder regression and historical audit
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          python tests/test_seed_fast.py
+          python tests/test_seed_simd.py
+          python tests/test_history.py
+      - name: Reproduce native NAS stages and compare ISA encodings
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          python tests/test_g1.py
+          python tests/test_g1b.py
+          python tests/test_g1c.py
+          python tests/test_g1d_memory.py
+          python tests/test_g1d_branches.py --output /tmp/branch-audit
+      - name: Independent source audit
+        if: matrix.target == 'x86_64-linux'
+        run: |
+          for d in seed assembler nas1 nas2 nas3; do
+            as --64 -o /tmp/a.o "genesis/$d/x86_64-linux.S"
+            objcopy -O binary -j .text /tmp/a.o /tmp/a.bin
+            python -c "from pathlib import Path; assert Path('/tmp/a.bin').read_bytes() == bytes.fromhex(Path('genesis/$d/x86_64-linux.hex').read_text())"
+          done
