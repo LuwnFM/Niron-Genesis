@@ -54,3 +54,5 @@ one CI run, but not a universal improvement. Keep it optional.
 ## Named module producer P0
 
 [P0](../fusion/producer/README.md) translates NIRONP1 names into NIRONM1 indices. It preserves L1/L0, requires immutable seekable input and uses fixed scratch. Its quadratic search is an audit baseline, not a scalable index. Crystal's verified IR emitter remains pending. Next: a sorted on-disk index with checked coverage, unique names and deterministic lookup; retain the module-order symbol IDs.
+
+[P1](../fusion/producer/indexed/README.md) now implements checked sorted-ID resolution with fixed scratch and no permutation bitset. The input index is supplied; native index construction is the next dependency for a fully native named compilation path. P0 stays available for independent differential tests.
