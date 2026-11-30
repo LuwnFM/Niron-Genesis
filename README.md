@@ -87,6 +87,10 @@ The F3 successor direction is **NiCE-Fusion**. U0 bypasses generated HEX at both
 
 Genesis is a bootstrap and binary tooling layer, not a complete commercial application compiler. [Scaling roadmap](docs/SCALING.md) · [Niron SDO](https://github.com/LuwnFM/Niron-SDO).
 
+[Native L1](fusion/modules/README.md) places indexed flat modules and
+feeds L0 using fixed scratch space. Crystal integration requires a
+producer that emits the bundle and resolves names.
+
 ## Repository
 
 - `genesis/` — seeds and independent NAS stages.

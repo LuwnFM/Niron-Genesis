@@ -9,10 +9,10 @@ a 3.5 KiB bootstrap assembler already replaces NASM/LLVM.
 
 | Constraint | Approach | Status |
 |---|---|---|
-| 64 KiB source/output | Stream bounded local units, link using global offsets and a caller budget | L0 flat-image relocation implemented; unit producer pending |
-| 256 labels | Local compact label IDs; global indexed symbol directory on disk | L0 accepts u64 indexed symbol table; name resolution pending |
+| 64 KiB source/output | Stream bounded local units, link using global offsets and a caller budget | Native [L1](../fusion/modules/README.md) lays out modules for L0; compiler producer pending |
+| 256 labels | Local compact label IDs; global indexed symbol directory on disk | L1 and L0 use u64 symbol indices; names resolve in the producer |
 | Limited ISA | Shared verified instruction descriptors, independently audit opcode coverage | Existing subsets only |
-| No linker | Sections, imports/exports, symbols, alignment, relocation ranges, object/executable writers | L0 prelaid flat image; full linker pending |
+| No linker | Sections, imports/exports, symbols, alignment, relocation ranges, object/executable writers | L1 placement and L0 relocation for flat images; object formats pending |
 | No debug info | Optional source map in a separate file; DWARF/CodeView later | Planned |
 | Commercial integration | ABI, ELF/COFF/Mach-O/Wasm where appropriate, libraries, diagnostics and tooling | Planned, separate from seed |
 
@@ -20,13 +20,13 @@ L0 reads the immutable flat manifest by offset, so scratch space is
 independent of input size and symbol count. It validates relocation
 intervals and symbol offsets before emission, then streams raw gaps
 and applies fixups. No global tick or heap. Size arithmetic and
-actual OS file limits still apply. Not a complete linker: placement,
-symbol resolution across independently compiled objects and section
-format emission remain separate work. Do not equate wider indices
-with typed pointers at the source-language level.
+actual OS file limits still apply. L1 handles placement of indexed flat
+modules. Name resolution and executable format emission remain in the
+compiler and Crystal.
 
 For each local unit j, let L_j be its size and A_j its alignment.
-Global base P_j=align_up(P_{j-1}+L_{j-1},A_j), with checked addition.
+With load base B, the module offset is
+P_j=align_up(B+P_{j-1}+L_{j-1},A_j)-B, with checked addition.
 For a symbol at local offset q, S=P_j+q. A global REL32 fixup at
 field position p uses S-(p+4), with signed range validation.
 Use local dense indices with NiCE widths; widen only the global
