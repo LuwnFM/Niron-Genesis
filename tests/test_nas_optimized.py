@@ -8,7 +8,7 @@ from test_g1c import ROOT, execute, materialize, run, verify_encodings
 from test_g1d_memory import verify_encodings as verify_memory
 
 DIRS = ("assembler", "nas1", "nas2", "nas3")
-SIZES = (812, 1335, 1382, 1179)
+SIZES = (805, 1335, 1382, 1179)
 
 
 def main():
