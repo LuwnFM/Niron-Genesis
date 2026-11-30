@@ -96,6 +96,7 @@ jobs:
           python tests/test_fusion_link.py
           python tests/test_fusion_module_layout.py
           python tests/test_fusion_producer.py
+          python tests/test_fusion_producer_indexed.py
       - name: Repository layout and archived source audit
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_repository_layout.py
