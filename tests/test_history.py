@@ -9,9 +9,10 @@ from test_g1c import materialize, run
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
-        for size,digest in ((331,"83917d4fecf93de7c5447109fa97bdb5e4a667e40a4804dbe175bd662f5a3cb7"),
-                            (255,"76be95247b43717457d453c18d6b5219c34839a42556da9349988a85a557ec61")):
-            src=ROOT/"archive/history"/f"minimal-{size}"/"x86_64-linux"
+        for name,size,digest in (("minimal-331",331,"83917d4fecf93de7c5447109fa97bdb5e4a667e40a4804dbe175bd662f5a3cb7"),
+                            ("minimal-255",255,"76be95247b43717457d453c18d6b5219c34839a42556da9349988a85a557ec61"),
+                            ("fast-344",344,"691939faf18833f64be719de055b71a7fa07e9b0a85dc36423417e1ae48fcfd6")):
+            src=ROOT/"archive/history"/name/"x86_64-linux"
             raw=bytes.fromhex(src.with_suffix(".hex").read_text())
             assert len(raw)==size and hashlib.sha256(raw).hexdigest()==digest
             sp.run(["as","--64","-o",str(folder/"a.o"),str(src.with_suffix(".S"))],check=True)

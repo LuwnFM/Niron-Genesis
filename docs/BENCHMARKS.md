@@ -16,8 +16,8 @@ Platinum 8573C, GNU basenc 9.7.
 | Stage0 AMD64 | 229 | 16.47 ms | 994.87 ms |
 | [Minimal (previous)](../archive/history/minimal-255/x86_64-linux.hex) | 255 | 16.45 ms | 1051.13 ms |
 | [Minimal (current)](../genesis/seed/x86_64-linux.hex) | 250 | 17.94 ms | 1002.00 ms |
-| Fast (previous) | 344 | 0.58 ms | 20.46 ms |
-| Fast (current) | 319 | 0.61 ms | 17.52 ms |
+| [Fast (previous)](../archive/history/fast-344/x86_64-linux.hex) | 344 | 0.58 ms | 20.46 ms |
+| [Fast (current)](../genesis/fast/x86_64-linux.hex) | 319 | 0.61 ms | 17.52 ms |
 | GNU basenc | 59816 | 3.05 ms | 7.67 ms |
 
 Second comparison with SIMD, same environment, separate five-run median

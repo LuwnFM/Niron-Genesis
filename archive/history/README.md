@@ -10,3 +10,5 @@ Archived, unmodified Linux x86-64 G0 images. Not required by the current bootstr
 
 The current image lives in genesis/seed/. These archives are regression
 references only.
+
+[Buffered Fast 344 B](fast-344/README.md) is also preserved from its original SDO revision (SHA-256 `691939faf18833f64be719de055b71a7fa07e9b0a85dc36423417e1ae48fcfd6`).
