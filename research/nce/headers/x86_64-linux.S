@@ -100,11 +100,22 @@ token:
     je n2_token
     jmp n3_token
 n1_token:
+    # All named 2-character forms start with !,% ,&, or colon.
+    # Any other >= '0' initial byte cannot match a mnemonic.
+    cmp r9,2
+    jne n1_search
+    cmp byte ptr [r8],48
+    jb n1_search
+    cmp byte ptr [r8],58
+    jne n1_raw
+n1_search:
     lea r10,[rip+n1_table]
 n1_match:
-    movzx eax,byte ptr [r10]
+    movzx edx,byte ptr [r10]
+    mov eax,edx
     and eax,15
     jz n1_raw
+    shr edx,4
     cmp r9,rax
     jb n1_advance
     cmp byte ptr [r10+1],0
@@ -122,8 +133,7 @@ n1_compare:
     repe cmpsb
     jne n1_advance
     movzx r11d,byte ptr [r10+1]
-    movzx ecx,byte ptr [r10]
-    shr ecx,4
+    mov ecx,edx
     lea rsi,[r10+rax+2]
     test ecx,ecx
     jz b1_after_expand
@@ -157,10 +167,8 @@ b1_expand_loop:
     pop rax
     jmp b1_after_expand
 n1_advance:
-    movzx ecx,byte ptr [r10]
-    shr ecx,4
     lea r10,[r10+rax+2]
-    add r10,rcx
+    add r10,rdx
     jmp n1_match
 n1_raw:
     cmp r9,2

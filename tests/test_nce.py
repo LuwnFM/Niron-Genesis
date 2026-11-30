@@ -39,7 +39,18 @@ def prove():
     for k,e in product(range(1,10),range(5)):
         v=k|(e<<4)
         assert v&15==k and v>>4==e
-    print("NCE proof: 43008 rank/value/phase cases, exact bounds",flush=True)
+    # Prefix-code proof over the whole 5376-symbol alphabet.
+    codes={bytes([v]) if v!=254 else b"\xfe\xfe" for v in range(256)}
+    codes.update(bytes([254,tag,v]) for tag in TAGS[1:] for v in range(256))
+    assert len(codes)==5376
+    for code in codes:
+        assert all(code[:i] not in codes for i in range(1,len(code)))
+    # Static templates cannot use the unescaped sentinel.
+    src=(ROOT/"research/nce/escape/x86_64-linux.S").read_text()
+    table=src.split("n1_table:\n",1)[1].split(".macro op",1)[0]
+    assert len(re.findall(r"0x[0-9a-f]{2}",table))==44
+    assert "0xfe" not in table
+    print("NCE proof: 43008 rank/value/phase cases, prefix-free escape, exact bounds",flush=True)
 
 def build(folder,profile):
     src=ROOT/"research/nce"/profile/"x86_64-linux"
@@ -86,7 +97,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
         f1=materialize(folder/"f1",bytes.fromhex((ROOT/"fused/x86_64-linux.hex").read_text()))
-        tools={p:build(folder,p) for p in ("headers","planes")}
+        tools={p:build(folder,p) for p in ("headers","planes","escape")}
         cases=0
         def compare(data):
             nonlocal cases
@@ -98,7 +109,7 @@ def main():
             cases+=1
 
         for data in (b"",b" "*65536,b" "*65537,b"00 "*21845,b"00 "*21846,
-                     b"ret "*16384,b"ret "*16385,b":a :a",b"jmp:missing",
+                     b"ret "*16384,b"ret "*16385,b"fe "*21845,b"FE "*21846,b"00 fe ff FE 01 :a jmp:a",b":a !a fe :b &b %a",b":a :a",b"jmp:missing",
                      b":a jmp8:a",b"00 :a a64.b:a",b":a 00 a64.b:a",
                      b"00#comment\nret",b"a64.b.eq:end a64.nop :end",
                      b":a "+b"00 "*42+b"!a",b":a "+b"00 "*43+b"!a"):
@@ -150,6 +161,7 @@ def main():
         workloads={
             "raw":b"00 "*21845,
             "mnemonic":b"ret "*16384,
+            "sentinel":b"fe "*21845,
             "mixed":b"x64.movi:r0,000000000000002a x64.st:r0,r4,00000000 x64.add:r0,r1\n"*512+b"ret",
             "relocations":b":a "+b"jmp:a "*8192,
             "mixed_reloc":b":a "+b"00 00 00 00 a64.b:a "*1500,
