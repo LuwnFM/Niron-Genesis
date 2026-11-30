@@ -123,6 +123,14 @@ smallest full profile. F1 is slightly faster in the measured workload;
 see [computational bounds](docs/COMPUTATIONAL_BOUNDS.md) for exact
 representation limits, physical cost models and CPU-specific selection.
 
+## Cardinality encoding (NCE)
+
+[F1-C](fused/compact/README.md) (3636 B) packs bounded table fields and
+skips impossible mnemonic matches. Raw and mixed input are faster
+in the measured workload; 13-bit relocation packing remains experimental
+(3806 B) and does not reduce reserved stack yet.
+[Proofs, tradeoffs and measured medians](docs/NCE.md).
+
 ## Performance
 
 **Measured medians, milliseconds; smaller is faster.** Local Linux x86-64,

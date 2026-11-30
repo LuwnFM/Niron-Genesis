@@ -63,3 +63,7 @@ jobs:
       - name: Finite information and algebra bounds
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_bounds.py
+      - name: NCE compact F1 canonical regression
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_nce_compact.py

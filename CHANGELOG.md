@@ -15,3 +15,5 @@ Historical versions are not part of the current minimum toolchain.
 - NAS Unified: 3536-byte ELF, standalone-compatible modes and full composition. Shared bounded workspace, native canonical image and differential regression; intermediate text retained.
 
 - F1 binary record fusion: 3659 B, virtual intermediate caps, buffer role exchange, packed mnemonic expansions. NCB research model and finite representation checks.
+
+- NCE research: compare 13-bit split planes, prefix encoding and packed table headers. Publish optional F1-C (3636 B), retain 16-bit internal records; document measured selection.
