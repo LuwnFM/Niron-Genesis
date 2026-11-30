@@ -53,3 +53,7 @@ Both completed successfully; 1214 A0/A1 round-trips and 3000 random
 frame soundness cases, plus canonicality/bounds checks. A0 and A1 together
 use 1834 executable bytes. The cost-first policy still requires external
 estimates; frame budget is not a reduction in compiler workspace.
+
+## A2 fixed-block candidate
+
+[A2](../adaptive/blocks/README.md) chooses the shorter global A0 frame or independently optimal fixed 256-record blocks including one mode byte per block. Size-first only; ties preserve global. 1199 B encoder, 878 B decoder. Clustered synthetic input shrank 31358 to 28711 B; uniform input retained the global format. Variable boundaries, time calibration and SDO integration remain future work.

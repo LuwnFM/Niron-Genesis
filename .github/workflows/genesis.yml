@@ -79,3 +79,7 @@ jobs:
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
         run: python tests/test_nice_decode.py
+      - name: NiCE-Adaptive A2 fixed-block selection
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_nice_blocks.py

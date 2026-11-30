@@ -214,3 +214,5 @@ verification remain in that project. Genesis can be used without it.
 The [F1-16 dispatch audit](docs/F1_DISPATCH.md) evaluates direct loads,
 LODSW and sign-bit layouts against F1-C with measured medians. No
 consistent speed advantage was found; F1-C remains unchanged.
+
+[NiCE-Adaptive A2](adaptive/blocks/README.md) adds exact size-first block selection with global fallback (1199 B encoder / 878 B decoder). No change to F1-C.

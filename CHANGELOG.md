@@ -21,3 +21,5 @@ Historical versions are not part of the current minimum toolchain.
 - NiCE-Adaptive A0: checked native selection and encoding across five representations, 1026-byte ELF, exact framed sizes and deterministic cost policy, canonical NAS0/HEX. No default-chain change.
 
 - NiCE-Adaptive A1: checked native decoder for all five A0 representations, 808-byte ELF, exact lengths/ranks/tails, staged output and native reproduction.
+
+- NiCE-Adaptive A2: fixed-block size selection with global fallback and checked decoder, preserving A0/A1; canonical images and regression.
