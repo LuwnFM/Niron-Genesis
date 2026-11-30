@@ -32,6 +32,28 @@ def model(rs,mask):
     seg=frame(5,len(rs),b"".join(blocks))
     return seg if len(seg)<len(glob) else glob
 
+def assert_canonical(f,out):
+    # Reconstruct the accepted representation from the decoded records.
+    # This oracle never decodes bits using the native decoder's algorithm.
+    m,n=struct.unpack_from("<BQ",f)
+    assert len(out)==2*n
+    rs=list(zip(out[::2],out[1::2]))
+    assert all(t<=20 for v,t in rs)
+    if m<5:
+        assert m!=0 or all(t==0 for v,t in rs)
+        assert f==frame(m,n,encode(rs,m))
+    else:
+        assert m==5 and n
+        pos=9
+        for i in range(0,n,256):
+            mode=f[pos]
+            block=rs[i:i+256]
+            assert mode<5 and (mode!=0 or all(t==0 for v,t in block))
+            payload=encode(block,mode)
+            assert f[pos+1:pos+1+len(payload)]==payload
+            pos+=1+len(payload)
+        assert pos==len(f)
+
 def req(rs,mask=31,budget=2**64-1):
     return struct.pack("<3Q",len(rs),budget,mask)+raw(rs)
 
@@ -92,9 +114,26 @@ def main():
             b[rng.randrange(len(b))]=rng.randrange(256)
             st,out=run(dec,b)
             if st==0:
-                assert len(out)==1024 and all(t<=20 for t in out[1::2])
+                assert_canonical(b,out)
             else:
                 assert st in (2,3) and not out
+        # Deliberately nonoptimal but canonical frames, all 25 neighboring
+        # mode pairs. The decoder must not confuse next block with padding.
+        for first in range(5):
+            for second in range(5):
+                a=[(rng.randrange(256),rng.randrange(21) if first else 0) for _ in range(256)]
+                b=[(rng.randrange(256),rng.randrange(21) if second else 0) for _ in range(17)]
+                f2=frame(5,273,bytes([first])+encode(a,first)+bytes([second])+encode(b,second))
+                assert run(dec,f2)==(0,raw(a+b))
+                assert_canonical(f2,raw(a+b))
+                assert run(dec,f2+b"\0")== (2,b"")
+        for _ in range(1000):
+            f2=frame(5,rng.randrange(1,270),rng.randbytes(rng.randrange(600)))
+            status,out=run(dec,f2)
+            if status==0:
+                assert_canonical(f2,out)
+            else:
+                assert status==2 and not out
         for i in range(len(req([(42,0),(255,20)]))):
             assert run(enc,req([(42,0),(255,20)])[:i])==(2,b"")
         assert run(enc,req([(1,21)]))==(2,b"")
@@ -106,7 +145,7 @@ def main():
         for tool,data in ((enc,req(rs)),(dec,f)):
             with open("/dev/full","wb") as full:
                 assert sp.run([str(tool)],input=data,stdout=full,timeout=10).returncode==1
-        print("A2: 2795 exact selections, 683 truncations, 500 mutated frames, canonical reproduction passed")
+        print("A2: 2795 exact selections, 683 truncations, 500 mutated frames, 25 mode pairs, 1000 arbitrary frames, canonical reproduction passed")
 
 if __name__=="__main__":
     main()

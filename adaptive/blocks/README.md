@@ -44,3 +44,5 @@ frame by 2647 B (~8.44%), but selection adds scanning work.
 passed locally. CI additionally audits HEX/NAS0/.S. Run
 `python tests/test_nice_blocks.py`. Future: variable boundaries with
 switch costs, calibrated timing and actual NAS traces.
+
+Full initial A2 CI passed: https://github.com/LuwnFM/Niron-Genesis/actions/runs/46382429346 . Reproduce same-workload median measurements with `python tests/benchmark_nice_blocks.py` (random seed differs from the initial local table). Extended decoder tests cover all neighboring mode pairs and arbitrary frames with independent re-encoding.
