@@ -89,3 +89,7 @@ jobs:
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
         run: python tests/test_f2_sparse.py
+      - name: NiCE-Fusion L0 streaming relocation audit
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_fusion_link.py
