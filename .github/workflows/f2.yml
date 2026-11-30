@@ -1,0 +1,15 @@
+name: F2 sparse research
+on: [push]
+permissions:
+  contents: read
+jobs:
+  sparse:
+    if: github.ref == 'refs/heads/research/f2-sparse'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/test_f2_sparse.py
