@@ -17,6 +17,7 @@ def main():
         seed = materialize(folder/"seed", bytes.fromhex(
             (ROOT/"genesis/seed/x86_64-linux.hex").read_text()))
         old, new = [], []
+        mismatches = []
         for i, directory in enumerate(DIRS):
             original = ROOT/"genesis"/directory/"x86_64-linux"
             compact = ROOT/"optimized"/directory/"x86_64-linux"
@@ -27,7 +28,34 @@ def main():
             new.append(materialize(folder/f"new{i}", b))
             sp.run(["as","--64","-o",str(folder/"audit.o"),str(compact.with_suffix(".S"))],check=True)
             sp.run(["objcopy","-O","binary","-j",".text",str(folder/"audit.o"),str(folder/"audit")],check=True)
-            assert (folder/"audit").read_bytes() == b, (directory, "independent assembly")
+            audit=(folder/"audit").read_bytes()
+            if audit!=b:
+                import re
+                symbols=sp.check_output(["nm","-n",str(folder/"audit.o")],text=True)
+                cutoff=min((int(line.split()[0],16) for line in symbols.splitlines()
+                            if line.split()[-1] in ("table","ops","digits","end")),default=len(audit))
+                disasm=sp.check_output(["objdump","-d","-Mintel","--start-address=120",str(folder/"audit.o")],text=True)
+                fixes=[]
+                for line in disasm.splitlines():
+                    m=re.match(r"\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(.*)",line)
+                    if not m:
+                        continue
+                    a=int(m[1],16)
+                    if a>=cutoff:
+                        break
+                    raw=bytes.fromhex(m[2])
+                    op=m[3]
+                    target=re.search(r"\b([0-9a-f]+) <[^>]+>",op)
+                    if target and (re.match(r"(j\w+|call)\s",op) or "rip+" in op):
+                        dest=int(target[1],16)
+                        w=1 if len(raw)==2 else 4
+                        p=a+len(raw)-w
+                        assert int.from_bytes(audit[p:p+w],"little",signed=True)==dest-p-w
+                        fixes.append(f"{p:x}:{w}:{dest:x}")
+                print("AUDIT",directory,len(audit),audit.hex(),flush=True)
+                print("FIXUPS",directory," ".join(fixes),flush=True)
+                mismatches.append(directory)
+        assert not mismatches,mismatches
         cases = 0
 
         def compare(i, data):
