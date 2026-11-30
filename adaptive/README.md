@@ -42,9 +42,7 @@ policy 0, or (supplied cost, frame bytes, ID) for policy 1, among feasible
 formats. No weighted arithmetic or overflow of arbitrary cost values.
 Return 0 success, 1 I/O failure, 2 invalid input, 3 count/budget limit or
 no allowed feasible format. EINTR retried; exact EOF required; discard
-output on any failure. A0 emits a self-describing frame but does NOT yet
-provide a checked native frame decoder; do not pass arbitrary external
-frames directly to trusted research decoders. Existing kernels require
+output on any failure. A0 emits a self-describing frame. Use [A1](decode/README.md) for checked native decoding; do not pass arbitrary external frames directly to trusted research decoders. Existing kernels require
 validated length/ranks/tails and accessible guard bytes.
 
 The full selector is exact within these five candidates and the supplied

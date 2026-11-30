@@ -30,8 +30,8 @@ of the five. These are exact lengths, not time measurements.
 ## Plan
 
 A0 is a standalone native encoder; leave the validated F1-C hot path
-unchanged. Next add a strict native frame decoder with canonical tail,
-length and rank validation and no unchecked speculative reads. Then
+unchanged. A1 adds a strict native frame decoder (808 B) with canonical tail,
+length and rank validation and initialized guard bytes for prefix loads. Next
 compare encode+decode+conversion cost against F1-C on actual NAS
 traces, not just synthetic density. Measure per CPU; carry cost model
 provenance and avoid assuming any one format always fastest. Evaluate
