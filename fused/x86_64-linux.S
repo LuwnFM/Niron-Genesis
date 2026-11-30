@@ -37,7 +37,7 @@ numeric:
     mov [rbx+139288],rbx
     lea rax,[rbx+65552]
     mov [rbx+139296],rax
-    mov qword ptr [rbx+139304],0 # virtual NAS0 text length
+    mov dword ptr [rbx+139304],0 # virtual NAS0 text length
     mov r12,rbx
 read_more:
     lea rdx,[rbx+65537]
@@ -124,14 +124,16 @@ n1_compare:
     movzx r11d,byte ptr [r10+2]
     movzx ecx,byte ptr [r10+1]
     lea rsi,[r10+rax+3]
+    test ecx,ecx
+    jz b1_after_expand
     cmp byte ptr [rbx+139281],0
     jne b1_expand
-    lea rdx,[r14+rcx]
-    cmp rdx,rbp
-    ja limit
-    mov rdi,r14
-    rep movsb
-    mov r14,rdi
+    push rax
+    # Every nonempty template contains 1..4 bytes and is followed by
+    # at least four readable bytes in this static table.
+    mov eax,[rsi]
+    call emit_bytes
+    pop rax
 b1_after_expand:
     test r11d,r11d
     jz next
@@ -139,24 +141,17 @@ b1_after_expand:
     sub r9,rax
     jmp n1_name
 b1_expand:
-    add [rbx+139304],rcx
-    cmp qword ptr [rbx+139304],65536
+    lea edx,[rcx+rcx*2]
+    add [rbx+139304],edx
+    cmp dword ptr [rbx+139304],65536
     ja limit
-    test ecx,ecx
-    jz b1_after_expand
     push rax
 b1_expand_loop:
     movzx eax,byte ptr [rsi]
-    call n0_nibble
-    mov edx,eax
-    shl edx,4
-    movzx eax,byte ptr [rsi+1]
-    call n0_nibble
-    or eax,edx
-    mov [r14],ax # low byte payload, high byte zero
+    mov [r14],ax
     add r14,2
-    add rsi,3
-    sub ecx,3
+    inc rsi
+    dec ecx
     jnz b1_expand_loop
     pop rax
     jmp b1_after_expand
@@ -169,9 +164,12 @@ n1_raw:
     cmp r9,2
     jne invalid
     movzx eax,byte ptr [r8]
-    call n1_hexcheck
+    call n0_nibble
+    mov edx,eax
+    shl edx,4
     movzx eax,byte ptr [r8+1]
-    call n1_hexcheck
+    call n0_nibble
+    or eax,edx
     cmp byte ptr [rbx+139281],0
     jne b1_raw
     lea rdx,[r14+3]
@@ -183,31 +181,12 @@ n1_raw:
     mov r14,rdx
     jmp next
 b1_raw:
-    add qword ptr [rbx+139304],3
-    cmp qword ptr [rbx+139304],65536
+    add dword ptr [rbx+139304],3
+    cmp dword ptr [rbx+139304],65536
     ja limit
-    movzx eax,byte ptr [r8]
-    call n0_nibble
-    mov edx,eax
-    shl edx,4
-    movzx eax,byte ptr [r8+1]
-    call n0_nibble
-    or eax,edx
     mov [r14],ax
     add r14,2
     jmp next
-n1_hexcheck:
-    cmp al,48
-    jb invalid
-    cmp al,57
-    jbe n1_hexok
-    or al,32
-    cmp al,97
-    jb invalid
-    cmp al,102
-    ja invalid
-n1_hexok:
-    ret
 n1_name:
     cmp r9,31
     ja invalid
@@ -280,8 +259,8 @@ n1_emit_name:
     mov r14,rdx
     jmp next
 b1_name:
-    add qword ptr [rbx+139304],4
-    cmp qword ptr [rbx+139304],65536
+    add dword ptr [rbx+139304],4
+    cmp dword ptr [rbx+139304],65536
     ja limit
     mov [r14],r10b
     mov [r14+1],r11b
@@ -905,57 +884,116 @@ finish:
     xor eax,eax
     mov al,60
     syscall
-.macro item key, expansion, marker=0
-    .byte 1f-0f,3f-2f,\marker
-0:  .ascii "\key"
-1:
-2:  .ascii "\expansion"
-3:
-.endm
 n1_table:
-    item "ret", "c3 "
-    item "nop", "90 "
-    item "syscall", "0f 05 "
-    item "ud2", "0f 0b "
-    item "int3", "cc "
-    item "jmp:", "e9 ", 37
-    item "call:", "e8 ", 37
-    item "je:", "0f 84 ", 37
-    item "jne:", "0f 85 ", 37
-    item "jmp8:", "eb ", 33
-    item "je8:", "74 ", 33
-    item "jne8:", "75 ", 33
-    item "a64.ret", "c0 03 5f d6 "
-    item "a64.nop", "1f 20 03 d5 "
-    item "a64.svc0", "01 00 00 d4 "
-    item "a64.b:", "", 94
-    item "a64.bl:", "", 126
-    item "a64.b.eq:", "", 71
-    item "a64.b.ne:", "", 72
-    item "a64.b.hs:", "", 73
-    item "a64.b.lo:", "", 74
-    item "a64.b.mi:", "", 75
-    item "a64.b.pl:", "", 76
-    item "a64.b.vs:", "", 77
-    item "a64.b.vc:", "", 78
-    item "a64.b.hi:", "", 79
-    item "a64.b.ls:", "", 80
-    item "a64.b.ge:", "", 81
-    item "a64.b.lt:", "", 82
-    item "a64.b.gt:", "", 83
-    item "a64.b.le:", "", 84
-    item "jb:", "0f 82 ", 37
-    item "jae:", "0f 83 ", 37
-    item "jbe:", "0f 86 ", 37
-    item "ja:", "0f 87 ", 37
-    item "jl:", "0f 8c ", 37
-    item "jge:", "0f 8d ", 37
-    item "jle:", "0f 8e ", 37
-    item "jg:", "0f 8f ", 37
-    item ":", "", 64
-    item "%", "", 37
-    item "!", "", 33
-    item "&", "", 38
+    .byte 3,1,0
+    .ascii "ret"
+    .byte 0xc3
+    .byte 3,1,0
+    .ascii "nop"
+    .byte 0x90
+    .byte 7,2,0
+    .ascii "syscall"
+    .byte 0x0f,0x05
+    .byte 3,2,0
+    .ascii "ud2"
+    .byte 0x0f,0x0b
+    .byte 4,1,0
+    .ascii "int3"
+    .byte 0xcc
+    .byte 4,1,37
+    .ascii "jmp:"
+    .byte 0xe9
+    .byte 5,1,37
+    .ascii "call:"
+    .byte 0xe8
+    .byte 3,2,37
+    .ascii "je:"
+    .byte 0x0f,0x84
+    .byte 4,2,37
+    .ascii "jne:"
+    .byte 0x0f,0x85
+    .byte 5,1,33
+    .ascii "jmp8:"
+    .byte 0xeb
+    .byte 4,1,33
+    .ascii "je8:"
+    .byte 0x74
+    .byte 5,1,33
+    .ascii "jne8:"
+    .byte 0x75
+    .byte 7,4,0
+    .ascii "a64.ret"
+    .byte 0xc0,0x03,0x5f,0xd6
+    .byte 7,4,0
+    .ascii "a64.nop"
+    .byte 0x1f,0x20,0x03,0xd5
+    .byte 8,4,0
+    .ascii "a64.svc0"
+    .byte 0x01,0x00,0x00,0xd4
+    .byte 6,0,94
+    .ascii "a64.b:"
+    .byte 7,0,126
+    .ascii "a64.bl:"
+    .byte 9,0,71
+    .ascii "a64.b.eq:"
+    .byte 9,0,72
+    .ascii "a64.b.ne:"
+    .byte 9,0,73
+    .ascii "a64.b.hs:"
+    .byte 9,0,74
+    .ascii "a64.b.lo:"
+    .byte 9,0,75
+    .ascii "a64.b.mi:"
+    .byte 9,0,76
+    .ascii "a64.b.pl:"
+    .byte 9,0,77
+    .ascii "a64.b.vs:"
+    .byte 9,0,78
+    .ascii "a64.b.vc:"
+    .byte 9,0,79
+    .ascii "a64.b.hi:"
+    .byte 9,0,80
+    .ascii "a64.b.ls:"
+    .byte 9,0,81
+    .ascii "a64.b.ge:"
+    .byte 9,0,82
+    .ascii "a64.b.lt:"
+    .byte 9,0,83
+    .ascii "a64.b.gt:"
+    .byte 9,0,84
+    .ascii "a64.b.le:"
+    .byte 3,2,37
+    .ascii "jb:"
+    .byte 0x0f,0x82
+    .byte 4,2,37
+    .ascii "jae:"
+    .byte 0x0f,0x83
+    .byte 4,2,37
+    .ascii "jbe:"
+    .byte 0x0f,0x86
+    .byte 3,2,37
+    .ascii "ja:"
+    .byte 0x0f,0x87
+    .byte 3,2,37
+    .ascii "jl:"
+    .byte 0x0f,0x8c
+    .byte 4,2,37
+    .ascii "jge:"
+    .byte 0x0f,0x8d
+    .byte 4,2,37
+    .ascii "jle:"
+    .byte 0x0f,0x8e
+    .byte 3,2,37
+    .ascii "jg:"
+    .byte 0x0f,0x8f
+    .byte 1,0,64
+    .ascii ":"
+    .byte 1,0,37
+    .ascii "%"
+    .byte 1,0,33
+    .ascii "!"
+    .byte 1,0,38
+    .ascii "&"
     .byte 0
 .macro op key, kind, opcode
     .byte 1f-0f,\kind
