@@ -57,3 +57,7 @@ estimates; frame budget is not a reduction in compiler workspace.
 ## A2 fixed-block candidate
 
 [A2](../adaptive/blocks/README.md) chooses the shorter global A0 frame or independently optimal fixed 256-record blocks including one mode byte per block. Size-first only; ties preserve global. 1199 B encoder, 878 B decoder. Clustered synthetic input shrank 31358 to 28711 B; uniform input retained the global format. Variable boundaries, time calibration and SDO integration remain future work.
+
+## Sparse NAS follow-up
+
+[F2-Sparse](../fused/sparse/README.md) uses context-specific representation (raw bytes + explicit position events) instead of encoding a category per raw byte. It is an optional measured profile, not an A2-selected encoding or a change to the default chain. The fixed workspace is not reduced.

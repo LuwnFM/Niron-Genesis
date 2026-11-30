@@ -216,3 +216,7 @@ LODSW and sign-bit layouts against F1-C with measured medians. No
 consistent speed advantage was found; F1-C remains unchanged.
 
 [NiCE-Adaptive A2](adaptive/blocks/README.md) adds exact size-first block selection with global fallback (1199 B encoder / 878 B decoder). No change to F1-C.
+
+## Sparse relocation fusion
+
+[Optional F2-Sparse](fused/sparse/README.md) (3842 B) separates raw bytes from offset-indexed relocation events and avoids re-reading raw bytes on the second pass. Measured modest improvements on raw/mixed inputs and real canonical Genesis images, but slower dense jumps and +206 B over F1-C. F1-C remains unchanged.

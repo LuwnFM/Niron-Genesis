@@ -85,3 +85,7 @@ jobs:
         run: |
           python tests/test_nice_blocks.py
           python tests/benchmark_nice_blocks.py
+      - name: F2 sparse canonical regression and benchmark
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_f2_sparse.py
