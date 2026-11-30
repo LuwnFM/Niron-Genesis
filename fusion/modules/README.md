@@ -53,6 +53,7 @@ chmod +x nice-layout nice-link
 
 The intermediate file is seekable for L0. The resulting image is flat.
 Crystal remains responsible for executable formats and platform ABI.
-A Crystal bundle producer and native L1 hosts beyond Linux x86-64 are
-future integration work. Python is used only as a test oracle in this
+[P0](../producer/README.md) provides experimental name resolution into this
+bundle. The Crystal IR emitter and native L1 hosts beyond Linux x86-64
+remain future work. Python is used only as a test oracle in this
 profile.

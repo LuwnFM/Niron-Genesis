@@ -50,3 +50,7 @@ tags and a shared virtual budget. Remaining textual tokens and
 multiple passes still exist; the old NAS source limits are unchanged.
 Measured 3913 B and 16.4% lower mixed-workload wall time than F2 in
 one CI run, but not a universal improvement. Keep it optional.
+
+## Named module producer P0
+
+[P0](../fusion/producer/README.md) translates NIRONP1 names into NIRONM1 indices. It preserves L1/L0, requires immutable seekable input and uses fixed scratch. Its quadratic search is an audit baseline, not a scalable index. Crystal's verified IR emitter remains pending. Next: a sorted on-disk index with checked coverage, unique names and deterministic lookup; retain the module-order symbol IDs.
