@@ -210,3 +210,7 @@ verification remain in that project. Genesis can be used without it.
 ## NiCE-Adaptive
 
 [NiCE-Adaptive A0](adaptive/README.md) is a 1026-byte native selector/encoder for five exact representations with a checked frame-size budget, allowed format mask and caller-supplied cost estimates. [Model and next steps](docs/NICE_ADAPTIVE.md). [A1](adaptive/decode/README.md) adds an 808-byte checked decoder. Experimental, not a replacement for F1-C.
+
+The [F1-16 dispatch audit](docs/F1_DISPATCH.md) evaluates direct loads,
+LODSW and sign-bit layouts against F1-C with measured medians. No
+consistent speed advantage was found; F1-C remains unchanged.

@@ -44,3 +44,12 @@ implements these SDO dimensions.
 
 See [A0 protocol and native implementation](../adaptive/README.md),
 [NCE experiments](NCE.md) and [block research](NCE_BLOCKS.md).
+
+## A1 validation
+
+A0 full CI: https://github.com/LuwnFM/Niron-Genesis/actions/runs/46378444267 .
+A1 full CI: https://github.com/LuwnFM/Niron-Genesis/actions/runs/46379216583 .
+Both completed successfully; 1214 A0/A1 round-trips and 3000 random
+frame soundness cases, plus canonicality/bounds checks. A0 and A1 together
+use 1834 executable bytes. The cost-first policy still requires external
+estimates; frame budget is not a reduction in compiler workspace.

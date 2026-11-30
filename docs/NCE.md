@@ -95,3 +95,9 @@ external decompressor in the trusted seed.
 ## Block and entropy research
 
 [Native prefix, sparse mask and base-21 block experiments](NCE_BLOCKS.md) compare exact encoded lengths and isolated kernel timings. F1-C remains unchanged; no untrusted wire parser or whole-pipeline benefit is established.
+
+## F1-16 layout follow-up
+
+[Native dispatch experiments](F1_DISPATCH.md) compare direct record loads,
+LODSW and sign-bit dispatch. Keep F1-C: the smallest candidate is only
+one byte smaller and no consistent timing advantage was demonstrated.
