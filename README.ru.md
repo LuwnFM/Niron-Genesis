@@ -18,6 +18,7 @@
 | [Fast](genesis/fast/README.md) / [SIMD](genesis/simd/README.md) | Буферизированное декодирование и SSE2 | Linux x64 |
 | [Unified NAS](unified/README.md) | Компактный ассемблер, 3536 Б | Linux x64 |
 | [F1-C](fused/compact/README.md), [F2-Sparse](fused/sparse/README.md), [U0](fusion/direct/README.md) | Альтернативные профили NAS | Linux x64; [U0 Windows x64](host/windows/README.md) |
+| [U1](fusion/typed/README.md) | Потоковые типизированные записи без лимита 64 КиБ | Linux x64/ARM64, Windows x64 |
 | [P0](fusion/producer/README.md), [P1](fusion/producer/indexed/README.md), [P2](fusion/producer/sort/README.md) | Имена модулей, разрешение и построение индекса | Linux x64 |
 | [L1](fusion/modules/README.md) / [L0](fusion/link/README.md) | Размещение и релокации плоского образа | Linux x64 |
 | [NiCE-Adaptive](adaptive/README.md) / [A2](adaptive/blocks/README.md) | Проверяемое кодирование записей без потерь | Linux x64 |

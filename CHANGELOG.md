@@ -39,3 +39,5 @@ Historical versions are not part of the current minimum toolchain.
 - NiCE-Fusion P2: 1295 B native in-place disk heapsort, checked NIRONP1 → NIRONP2 construction, constant explicit memory, 10k symbols/relocations, same-output P0/P2+P1 comparison and independent audit. Crystal emitter/binder pending.
 
 - Native Windows x64 U0 host: shared NAS kernel, PE32+ WinAPI adapter, canonical 9216 B image, 1045 native differential scenarios, binary handle and broken-output tests. Linux ARM64 NAS and Windows module linking remain pending.
+
+- NiCE-Fusion U1: fixed-record streaming encoder, x64 and AArch64 targets, native Linux x64/ARM64 and Windows x64 hosts, output budget without 64 KiB cap. Restored historical benchmark sources; archived binaries remain excluded from releases.
