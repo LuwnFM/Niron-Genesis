@@ -33,3 +33,5 @@ Historical versions are not part of the current minimum toolchain.
 - NiCE-Fusion L1: native indexed module placement, checked alignment and module-local patch bounds, emitting an L0 manifest without a hosted runtime.
 
 - NiCE-Fusion P0: experimental 952 B native named-module producer, checked table extents, unique names, indexed L1 output, canonical NAS0/HEX and independent regression. Quadratic baseline; Crystal IR emitter and scalable index pending.
+
+- NiCE-Fusion P1: optional 1050 B indexed producer, checked sorted symbol-ID permutation and binary search, exact P0/L1 output, 10k symbols/relocations. Index construction and Crystal emitter pending.
