@@ -119,6 +119,21 @@
       "windows-x86_64",
       "nas-u0.exe",
       "host/windows/x86_64-windows.hex"
+    ],
+    [
+      "linux-x86_64",
+      "nas-u1",
+      "fusion/typed/x86_64-linux.hex"
+    ],
+    [
+      "linux-aarch64",
+      "nas-u1",
+      "fusion/typed/aarch64-linux.hex"
+    ],
+    [
+      "windows-x86_64",
+      "nas-u1.exe",
+      "fusion/typed/x86_64-windows.hex"
     ]
   ],
   "extras": []

@@ -130,3 +130,34 @@ jobs:
           name: windows-host-fixtures
           path: windows-host
       - run: python tests/test_host_windows.py windows windows-host
+  typed-u1-fixtures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_typed_u1.py build /tmp/typed-u1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: typed-u1
+          path: /tmp/typed-u1
+          if-no-files-found: error
+  typed-u1-windows:
+    needs: typed-u1-fixtures
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: typed-u1
+          path: typed-u1
+      - run: python tests/test_typed_u1.py windows typed-u1
+  typed-u1-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_typed_u1.py arm /tmp/typed-arm

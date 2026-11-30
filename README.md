@@ -18,6 +18,7 @@ Minimal bootstrap, assembler, lossless encodings and native binary tooling.
 | [Fast](genesis/fast/README.md) / [SIMD](genesis/simd/README.md) | Buffered or SSE2 HEX decoding | Linux x64 |
 | [Unified NAS](unified/README.md) | Compact assembler; 3536 B | Linux x64 |
 | [F1-C](fused/compact/README.md), [F2-Sparse](fused/sparse/README.md), [U0](fusion/direct/README.md) | Alternative assembler profiles | Linux x64; [U0 Windows x64](host/windows/README.md) |
+| [U1](fusion/typed/README.md) | Streaming typed instruction records; no 64 KiB cap | Linux x64/ARM64, Windows x64 |
 | [P0](fusion/producer/README.md), [P1](fusion/producer/indexed/README.md), [P2](fusion/producer/sort/README.md) | Named modules, index resolution and construction | Linux x64 |
 | [L1](fusion/modules/README.md) / [L0](fusion/link/README.md) | Flat-image layout and relocations | Linux x64 |
 | [NiCE-Adaptive](adaptive/README.md) / [A2](adaptive/blocks/README.md) | Checked lossless record encoding/decoding | Linux x64 |
