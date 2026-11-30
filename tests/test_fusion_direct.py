@@ -76,6 +76,9 @@ def main():
             compare(b"x64.movi:r15,"+f"{value:02x}".encode()*8+b" x64.ld:r0,r4,"+
                     f"{value:02x}".encode()*4+b" ret")
             compare(bytes([255,value])+b" ret")
+            if value>=248:
+                for second in range(256):
+                    compare(bytes([value,second])+b" ret")
         for data in (b"\xff",b"\xffa",b"ff",b"\xff\xff",b"\xffa x64.movi:r0,1234",
                      b"x64.ld:r0,r4,ffffffff "*2731,
                      b"x64.movi:r0,ffffffffffffffff "*2184,

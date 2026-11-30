@@ -37,7 +37,7 @@ numeric:
     mov [rbx+139288],rbx
     lea rax,[rbx+65552]
     mov [rbx+139296],rax
-    mov qword ptr [rbx+139304],0 # virtual length and logical output position
+    mov dword ptr [rbx+139308],0 # logical output position
     mov r12,rbx
 read_more:
     lea rdx,[rbx+65537]
@@ -60,17 +60,17 @@ dispatch:
     mov r13,r12
     mov r12,[rbx+139288]
     mov r14,[rbx+139296]
-    lea rbp,[r14+65536]
-    mov [rbx+139312],rbp
-    mov dword ptr [rbx+139304],0 # virtual output length for this stage
+    lea rax,[r14+65536]
+    mov [rbx+139312],rax
+    mov ebp,65536 # remaining virtual output budget
     xor r15d,r15d
 next:
     cmp r12,r13
     je output
     mov al,[r12]
     inc r12
-    cmp al,255
-    jne text_next
+    cmp al,248
+    jb text_next
     cmp byte ptr [rbx+139281],0
     je text_next
     cmp byte ptr [rbx+139280],3
@@ -111,19 +111,17 @@ token:
 binary_group:
     # Produced only by the preceding private stage. Virtual length
     # accounts for the exact old sequence of raw HEX tokens.
-    movzx ecx,byte ptr [r12]
-    inc r12
+    sub al,247
+    movzx ecx,al
     mov rsi,r12
     add r12,rcx
     lea edx,[rcx+rcx*2]
-    add [rbx+139304],edx
-    cmp dword ptr [rbx+139304],65536
-    ja limit
+    sub ebp,edx
+    jb limit
     cmp byte ptr [rbx+139280],1
     je group_raw
-    mov byte ptr [r14],255
-    mov [r14+1],cl
-    add r14,2
+    dec rsi
+    inc ecx
     jmp group_copy
 group_raw:
     add [rbx+139308],ecx
@@ -186,9 +184,8 @@ b1_after_expand:
     jmp n1_name
 b1_expand:
     lea edx,[rcx+rcx*2]
-    add [rbx+139304],edx
-    cmp dword ptr [rbx+139304],65536
-    ja limit
+    sub ebp,edx
+    jb limit
     add [rbx+139308],ecx
     mov rdi,r14
     rep movsb
@@ -208,20 +205,17 @@ n1_raw:
     movzx eax,byte ptr [r8+1]
     call n0_nibble
     or eax,edx
+    sub ebp,3
+    jb limit
     cmp byte ptr [rbx+139281],0
     jne b1_raw
     lea rdx,[r14+3]
-    cmp rdx,rbp
-    ja limit
     mov ax,[r8]
     mov [r14],ax
     mov byte ptr [r14+2],32
     mov r14,rdx
     jmp next
 b1_raw:
-    add dword ptr [rbx+139304],3
-    cmp dword ptr [rbx+139304],65536
-    ja limit
     mov [r14],al
     inc r14
     inc dword ptr [rbx+139308]
@@ -280,11 +274,11 @@ n1_new_name:
     rep movsb
     inc r15d
 n1_emit_name:
+    sub ebp,4
+    jb limit
     cmp byte ptr [rbx+139281],0
     jne b1_name
     lea rdx,[r14+4]
-    cmp rdx,rbp
-    ja limit
     mov [r14],r11b
     mov eax,r10d
     shr eax,4
@@ -298,9 +292,6 @@ n1_emit_name:
     mov r14,rdx
     jmp next
 b1_name:
-    add dword ptr [rbx+139304],4
-    cmp dword ptr [rbx+139304],65536
-    ja limit
     # Four-byte marker event: output offset u16, label u8, ASCII tag.
     # Producer maintains logical output position independently of raw cursor.
     mov rdi,[rbx+139312]
@@ -586,27 +577,20 @@ n3_reg:
     jnz areg
     jmp xreg
 passthrough:
-    lea rdx,[r14+r9+1]
-    cmp rdx,rbp
-    ja limit
-    cmp byte ptr [rbx+139281],0
-    je pass_copy
     lea eax,[r9+1]
-    add [rbx+139304],eax
-    cmp dword ptr [rbx+139304],65536
-    ja limit
-pass_copy:
+    sub ebp,eax
+    jb limit
     mov rcx,r9
     mov rsi,r8
     mov rdi,r14
     rep movsb
-    # FF-starting text can never be a recognized instruction or label,
-    # nor a valid HEX pair. Normalize only the private token start.
+    # F8..FF-starting text cannot be a recognized instruction, label
+    # or valid HEX pair. Normalize only the private token start.
     cmp byte ptr [rbx+139281],0
     je pass_space
-    cmp byte ptr [r14],255
-    jne pass_space
-    mov byte ptr [r14],254
+    cmp byte ptr [r14],248
+    jb pass_space
+    mov byte ptr [r14],247
 pass_space:
     mov byte ptr [rdi],32
     lea r14,[rdi+1]
@@ -678,12 +662,11 @@ hex_digit:
     jnz hexloop
     ret
 emit_bytes:
+    lea edx,[rcx+rcx*2]
+    sub ebp,edx
+    jb limit
     cmp byte ptr [rbx+139281],0
     jne emit_binary
-    lea rdx,[rcx+rcx*2]
-    add rdx,r14
-    cmp rdx,rbp
-    ja limit
     lea rsi,[rip+digits]
 emit_loop:
     movzx edx,al
@@ -701,13 +684,9 @@ emit_loop:
     jnz emit_loop
     ret
 emit_binary:
-    lea edx,[rcx+rcx*2]
-    add [rbx+139304],edx
-    cmp dword ptr [rbx+139304],65536
-    ja limit
-    mov byte ptr [r14],255
-    mov [r14+1],cl
-    add r14,2
+    lea edx,[rcx+247]
+    mov [r14],dl
+    inc r14
 emit_binary_loop:
     mov [r14],al
     inc r14
