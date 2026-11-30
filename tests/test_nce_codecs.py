@@ -86,7 +86,7 @@ def main():
         assert len(raw)==602
         assert hashlib.sha256(raw).hexdigest()=="701bee4376a81f1dc8ce7eca88c03060d2f8cdcb9e96251e78e05e38dc769f22"
         assert bytes.fromhex(SRC.with_suffix(".hex").read_text())==raw
-        nm=sp.check_output(["nm","-S",str(obj)],text=True)
+        nm=sp.check_output(["nm","-g","--defined-only","-S",str(obj)],text=True)
         found={}
         for line in nm.splitlines():
             pos,size,kind,name=line.split()
