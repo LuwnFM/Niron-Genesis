@@ -1,0 +1,15 @@
+name: NiCE-Fusion direct research
+on: [push]
+permissions:
+  contents: read
+jobs:
+  direct:
+    if: github.ref == 'refs/heads/research/nice-fusion'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/test_fusion_direct.py
