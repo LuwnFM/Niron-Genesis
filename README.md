@@ -60,3 +60,7 @@ Run in a new private staging directory with an empty read/write index file; publ
 After the initial seed, the native path needs no hosted compiler or heap allocator. Canonical HEX/NAS sources, independent assembly audits and native CI verify the images. [Technical reference](docs/README.md) · [Benchmarks](docs/BENCHMARKS.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/luwn-dev/.github/blob/main/ROADMAP.md).
 
 Historical comparison fixtures in archive/ are not release tools.
+
+## License
+
+[Apache License 2.0](LICENSE).
