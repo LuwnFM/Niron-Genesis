@@ -14,10 +14,10 @@ Platinum 8573C, GNU basenc 9.7.
 | Decoder | ELF bytes | 16 KiB | 1 MiB |
 |---|---:|---:|---:|
 | Stage0 AMD64 | 229 | 16.47 ms | 994.87 ms |
-| Minimal (previous) | 255 | 16.45 ms | 1051.13 ms |
-| Minimal (current) | 250 | 17.94 ms | 1002.00 ms |
-| Fast (previous) | 344 | 0.58 ms | 20.46 ms |
-| Fast (current) | 319 | 0.61 ms | 17.52 ms |
+| [Minimal (previous)](../archive/history/minimal-255/x86_64-linux.hex) | 255 | 16.45 ms | 1051.13 ms |
+| [Minimal (current)](../genesis/seed/x86_64-linux.hex) | 250 | 17.94 ms | 1002.00 ms |
+| [Fast (previous)](../archive/history/fast-344/x86_64-linux.hex) | 344 | 0.58 ms | 20.46 ms |
+| [Fast (current)](../genesis/fast/x86_64-linux.hex) | 319 | 0.61 ms | 17.52 ms |
 | GNU basenc | 59816 | 3.05 ms | 7.67 ms |
 
 Second comparison with SIMD, same environment, separate five-run median
@@ -116,3 +116,5 @@ load. This shows a size benefit, not a consistent speed benefit.
 Rel32 control in the same CI: original 1.5646/1.5318 ms,
 compact 1.5298/1.5562 ms, GNU as + objcopy 3.4096/7.3751 ms
 (1024/8192 jumps). All jobs passed.
+
+Historical seed sources, canonical images and digests: [archive/history](../archive/history/README.md). Historical NAS profiles and rejected research candidates: [archive](../archive/README.md). These are comparison references, not release binaries.

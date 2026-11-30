@@ -67,7 +67,7 @@ Most of the gain comes from raw-token specialization shared by all
 three candidates, not 13-bit packing alone. F1-C improves image size
 and the measured raw/mixed workload times; ret and named-jump medians
 are slightly higher. Adopt F1-C as optional compact F1; keep F1 and
-Unified for comparison. NiCE-13 and NiCE-E are preserved as [archived source experiments](https://github.com/luwn-dev/Niron-Genesis/blob/4ad77572d8886bf023119edeefc92a513e475223/archive/research/README.md).
+Unified for comparison. NiCE-13 and NiCE-E are preserved as [archived source experiments](../archive/research/README.md).
 NiCE-13 is 170 bytes larger than F1-C and 147 larger than F1.
 It has useful raw-only specialization but no demonstrated reduction
 in reserved RAM or universal speed advantage. NiCE-E is six bytes
@@ -98,6 +98,6 @@ external decompressor in the trusted seed.
 
 ## F1-16 layout follow-up
 
-[Native dispatch experiments](https://github.com/luwn-dev/Niron-Genesis/blob/4ad77572d8886bf023119edeefc92a513e475223/docs/F1_DISPATCH.md) compare direct record loads,
+[Native dispatch experiments](../archive/research/F1_DISPATCH.md) compare direct record loads,
 LODSW and sign-bit dispatch. Keep F1-C: the smallest candidate is only
 one byte smaller and no consistent timing advantage was demonstrated.

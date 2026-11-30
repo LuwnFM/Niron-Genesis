@@ -1,5 +1,8 @@
-# Regression fixtures
+# Historical implementations and regression references
 
-These files are retained only for current differential tests: [F1](f1/README.md) and [compact standalone NAS](optimized/README.md). Neither is distributed in current binary releases.
+- [Historical G0 seeds (331 B, 255 B, Fast 344 B)](history/README.md): original assembly, canonical HEX and SHA-256.
+- [F1 baseline](f1/README.md): independent fusion reference.
+- [Compact NAS stages](optimized/README.md): independent comparison profiles.
+- [Research snapshots](research/README.md): NiCE-13, NiCE-E and dispatch candidates, including the [F1 dispatch audit](research/F1_DISPATCH.md).
 
-Superseded 331/255-byte seeds and rejected research snapshots, with their original audit records, remain in [the previous revision](https://github.com/luwn-dev/Niron-Genesis/tree/4ad77572d8886bf023119edeefc92a513e475223/archive).
+These files preserve the experimental record and support [benchmarks](../docs/BENCHMARKS.md). Historical seeds and research source sizes are independently audited in CI. None of these archived profiles is in the current binary release allowlist.
