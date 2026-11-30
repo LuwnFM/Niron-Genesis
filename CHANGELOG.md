@@ -31,3 +31,5 @@ Historical versions are not part of the current minimum toolchain.
 - NiCE-Fusion U0: 3913-byte optional profile, one-byte group tags, shared remaining virtual budget, binary groups across NAS3/NAS2/NAS1 and sparse relocation pass.
 
 - NiCE-Fusion L1: native indexed module placement, checked alignment and module-local patch bounds, emitting an L0 manifest without a hosted runtime.
+
+- NiCE-Fusion P0: experimental 952 B native named-module producer, checked table extents, unique names, indexed L1 output, canonical NAS0/HEX and independent regression. Quadratic baseline; Crystal IR emitter and scalable index pending.
