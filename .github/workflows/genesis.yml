@@ -155,3 +155,9 @@ jobs:
           name: typed-u1
           path: typed-u1
       - run: python tests/test_typed_u1.py windows typed-u1
+  typed-u1-arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tests/test_typed_u1.py arm /tmp/typed-arm

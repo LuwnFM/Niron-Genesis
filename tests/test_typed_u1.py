@@ -150,9 +150,34 @@ def windows(out):
         verify(exe)
 
 
+def native_arm():
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp=pathlib.Path(tmp)
+        obj, elf = tmp/"audit.o", tmp/"u1"
+        sp.run(["as","-o",str(obj),str(TYPED/"aarch64-linux.S")],check=True)
+        assert not sp.check_output(["nm","-u",str(obj)]).strip()
+        sp.run(["objcopy","-O","binary","-j",".text",str(obj),str(elf)],check=True)
+        elf.chmod(0o700)
+        image=elf.read_bytes()
+        canonical=TYPED/"aarch64-linux.hex"
+        if canonical.exists():
+            assert bytes.fromhex(canonical.read_text())==image
+        print("U1_IMAGE aarch64-linux",len(image),hashlib.sha256(image).hexdigest(),flush=True)
+        for i in range(0,len(image),32):
+            print("U1HEX aarch64-linux",image[i:i+32].hex(" "),flush=True)
+        seed=tmp/"g0"
+        seed.write_bytes(bytes.fromhex((ROOT/"genesis/seed/aarch64-linux.hex").read_text()))
+        seed.chmod(0o700)
+        assert invoke(seed,image.hex().encode())==(0,image)
+        verify(elf)
+
+
 if __name__ == "__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("mode",choices=("build","windows"))
+    p.add_argument("mode",choices=("build","windows","arm"))
     p.add_argument("folder",type=pathlib.Path)
     a=p.parse_args()
-    (audit if a.mode=="build" else windows)(a.folder)
+    if a.mode=="arm":
+        native_arm()
+    else:
+        (audit if a.mode=="build" else windows)(a.folder)
