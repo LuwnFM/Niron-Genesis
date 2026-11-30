@@ -11,3 +11,5 @@
 Historical versions are not part of the current minimum toolchain.
 
 - Compact NAS profiles: 805/1335/1382/1179 bytes, 4951-byte minimum chain; full differential and native reproduction tests. Fixed quadratic SIMD fixture construction and added CI timeouts. Published measured rel32 and full pipeline comparisons.
+
+- NAS Unified: 3536-byte ELF, standalone-compatible modes and full composition. Shared bounded workspace, native canonical image and differential regression; intermediate text retained.

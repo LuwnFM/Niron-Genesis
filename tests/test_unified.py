@@ -19,37 +19,37 @@ def main():
         sp.run(["objcopy","-O","binary","-j",".text",str(folder/"audit.o"),str(folder/"audit")],check=True)
         assert not sp.check_output(["nm","-u",str(folder/"audit.o")],text=True).strip()
         binary=(folder/"audit").read_bytes()
-        import re
-        symbols=sp.check_output(["nm","-n",str(folder/"audit.o")],text=True)
-        cutoff=int(next(l.split()[0] for l in symbols.splitlines() if l.endswith(" n1_table")),16)
-        disasm=sp.check_output(["objdump","-d","-Mintel","--insn-width=16","--start-address=120",str(folder/"audit.o")],text=True)
-        fixes=[]
-        for line in disasm.splitlines():
-            m=re.match(r"\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(.*)",line)
-            if not m:
-                continue
-            a=int(m[1],16)
-            if a>=cutoff:
-                break
-            raw=bytes.fromhex(m[2])
-            op=m[3]
-            target=re.search(r"\b([0-9a-f]+) <[^>]+>",op)
-            if target and (re.match(r"(j\w+|call)\s",op) or "rip+" in op):
-                dest=int(target[1],16)
-                w=1 if len(raw)==2 else 4
-                p=a+len(raw)-w
-                assert int.from_bytes(binary[p:p+w],"little",signed=True)==dest-p-w
-                fixes.append(f"{p:x}:{w}:{dest:x}")
-        print("UNIFIED_FIXUPS"," ".join(fixes),flush=True)
-        print("UNIFIED_HEX",binary.hex(),flush=True)
-        print("UNIFIED_SIZE",len(binary),flush=True)
-        # Native candidate is audited here; committed canonical image is required in final CI.
-        if src.with_suffix(".hex").exists():
-            assert bytes.fromhex(src.with_suffix(".hex").read_text())==binary
+        assert len(binary)==3536
+        assert bytes.fromhex(src.with_suffix(".hex").read_text())==binary
+        seed=materialize(folder/"seed",bytes.fromhex(
+            (ROOT/"genesis/seed/x86_64-linux.hex").read_text()))
+        assert run(seed,src.with_suffix(".hex").read_bytes())==(0,binary)
         tool=materialize(folder/"unified",binary)
         stages=[materialize(folder/f"nas{i}",bytes.fromhex(
             (ROOT/"optimized"/d/"x86_64-linux.hex").read_text()))
             for i,d in enumerate(("assembler","nas1","nas2","nas3"))]
+        canonical=src.with_suffix(".nas0").read_bytes()
+        assert run(stages[0],canonical)==(0,binary)
+        for i in range(3):
+            assert run(tool,canonical,"0")==(0,binary)
+            tool=materialize(folder/f"rebuilt{i}",binary)
+        for mode in ("", "4", "00", "A", "asm"):
+            assert run(tool,b"",mode)==(2,b"")
+        assert run(tool,b"")==(2,b"")
+        # Independent ISA encoding oracles from the existing suite.
+        import test_g1c
+        import test_g1d_memory
+        def adapter(mode):
+            def checked(path,data):
+                status,result=run(path,data,mode)
+                assert status==0,(mode,data[:80],status)
+                return result
+            return checked
+        test_g1c.execute=adapter("2")
+        test_g1d_memory.execute=adapter("3")
+        for arch in ("x64","a64"):
+            test_g1c.verify_encodings(tool,folder,arch)
+            test_g1d_memory.verify_encodings(tool,folder,arch)
         def compose(data):
             for path in stages[::-1]:
                 status,data=run(path,data)

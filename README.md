@@ -96,6 +96,24 @@ The compact profile passed 5668 exact differential cases and 35804
 independent register/immediate/memory encoding checks; all three
 native reproductions of each stage match. No increased workspace.
 
+## Unified NAS
+
+[Unified NAS](unified/README.md) combines all four compact stages into
+a single **3536-byte** ELF; with Minimal the bootstrap chain is **3786 B**.
+Modes 0–3 preserve each stage's interface, mode a emits the final
+machine bytes in one process. It reuses fixed storage and shared parsers,
+retaining intermediate limits and validation. The separate chain remains
+available. [Mathematical model](docs/UNIFIED_MODEL.md).
+
+| Mixed instruction groups | Separate compact chain | Unified |
+|---|---:|---:|
+| 128 | 1.7219 ms | 0.7407 ms |
+| 512 | 3.1147 ms | 1.9471 ms |
+
+Seven-run CI medians, identical output, startup and pipe I/O included.
+Intermediate text still exists; this is shared-kernel composition,
+not full single-pass fusion.
+
 ## Performance
 
 **Measured medians, milliseconds; smaller is faster.** Local Linux x86-64,
