@@ -22,13 +22,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python tests/test_seed.py ${{ matrix.target }}
-      - name: Native decoder regression and historical audit
+      - name: Native decoder regression
         timeout-minutes: 5
         if: matrix.target == 'x86_64-linux'
         run: |
           python tests/test_seed_fast.py
           python tests/test_seed_simd.py
-          python tests/test_history.py
       - name: Reproduce native NAS stages and compare ISA encodings
         timeout-minutes: 8
         if: matrix.target == 'x86_64-linux'
@@ -98,7 +97,7 @@ jobs:
           python tests/test_fusion_producer.py
           python tests/test_fusion_producer_indexed.py
           python tests/test_fusion_producer_sort.py
-      - name: Repository layout and archived source audit
+      - name: Repository layout audit
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_repository_layout.py
       - name: NiCE-Fusion U0 canonical direct-group regression

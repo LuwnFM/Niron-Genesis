@@ -1,18 +1,5 @@
-# Archive
+# Regression fixtures
 
-Superseded executable images and reproducible comparison baselines.
-The active independent NAS0–NAS3 chain remains under genesis/ for
-compatibility with the pinned Niron SDO integration and independent
-bootstrap verification. Historical results are preserved, not part of
-the default Minimal + Unified chain.
+These files are retained only for current differential tests: [F1](f1/README.md) and [compact standalone NAS](optimized/README.md). Neither is distributed in current binary releases.
 
-| Directory | Contents |
-|---|---|
-| [history](history/README.md) | 331 B / 255 B Minimal seeds |
-| [optimized](optimized/README.md) | 805 / 1335 / 1382 / 1179 B standalone NAS stages |
-| [f1](f1/README.md) | 3659 B first binary-fusion profile, predecessor of F1-C |
-| [research](research/README.md) | Rejected split-plane, escape and dispatch source snapshots |
-
-Machine image bytes are unchanged. CI continues to test archived
-baselines and compare exact outputs. Current research codecs are under
-../research, and detailed historical measurements in ../docs/BENCHMARKS.md.
+Superseded 331/255-byte seeds and rejected research snapshots, with their original audit records, remain in [the previous revision](https://github.com/luwn-dev/Niron-Genesis/tree/4ad77572d8886bf023119edeefc92a513e475223/archive).
