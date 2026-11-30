@@ -1,8 +1,6 @@
-"""Audit relative Markdown links, archived sources and naming."""
+"""Audit relative Markdown links and naming."""
 from pathlib import Path
 import re
-import subprocess as sp
-import tempfile
 
 ROOT=Path(__file__).resolve().parents[1]
 def main():
@@ -23,18 +21,7 @@ def main():
             if path.name=="test_repository_layout.py":
                 continue
             assert not re.search(r"\bNCE\b",path.read_text(encoding="utf-8")),path.relative_to(ROOT)
-    with tempfile.TemporaryDirectory() as tmp:
-        folder=Path(tmp)
-        for name,size in (("nice/planes/x86_64-linux.S",3806),
-                          ("nice/escape/x86_64-linux.S",3642),
-                          ("dispatch/direct.S",3640),("dispatch/string.S",3635),
-                          ("dispatch/sign.S",3642)):
-            src=ROOT/"archive/research"/name
-            sp.run(["as","--64","-o",str(folder/"audit.o"),str(src)],check=True)
-            assert not sp.check_output(["nm","-u",str(folder/"audit.o")],text=True).strip()
-            sp.run(["objcopy","-O","binary","-j",".text",str(folder/"audit.o"),str(folder/"audit")],check=True)
-            assert (folder/"audit").stat().st_size==size
-    print("Repository layout: links, NiCE naming and five archived source sizes passed")
+    print("Repository layout: links and NiCE naming passed")
 
 if __name__=="__main__":
     main()

@@ -4,35 +4,31 @@
 
 **Native bytes. Reproducible origins.**
 
-Tiny bootstrap tools, exact cardinality encoding and scalable native binary tooling.
+Minimal bootstrap, assembler, lossless encodings and native binary tooling.
 
-[![Native CI](https://github.com/luwn-dev/Niron-Genesis/actions/workflows/genesis.yml/badge.svg)](https://github.com/luwn-dev/Niron-Genesis/actions/workflows/genesis.yml)
-
-[Русский](README.ru.md) · [Documentation](docs/README.md) · [Benchmarks](docs/BENCHMARKS.md)
+[![Native CI](https://github.com/luwn-dev/Niron-Genesis/actions/workflows/genesis.yml/badge.svg)](https://github.com/luwn-dev/Niron-Genesis/actions/workflows/genesis.yml) · [Downloads](https://github.com/luwn-dev/Niron-Genesis/releases) · [Русский](README.ru.md)
 
 </div>
 
-## Native bootstrap
+## What you can use
 
-| Linux x86-64 tool | ELF | Purpose |
-|---|---:|---|
-| [Minimal](genesis/seed/README.md) | 250 B | Initial strict HEX seed |
-| [Fast](genesis/fast/README.md) | 319 B | Buffered HEX |
-| [SIMD](genesis/simd/README.md) | 628 B | Dense HEX (SSE2) |
-| [Unified NAS](unified/README.md) | 3536 B | Smallest complete NAS profile |
-| [F1-C](fused/compact/README.md) | 3636 B | Binary records and compact tables |
-| [F2-Sparse](fused/sparse/README.md) | 3842 B | Raw bytes and separate relocation events |
-| [NiCE-Fusion U0](fusion/direct/README.md) | 3913 B | Binary groups across upper NAS stages |
-| [NiCE-Fusion Link L0](fusion/link/README.md) | 937 B | Streaming global relocations |
-| [NiCE-Fusion L1](fusion/modules/README.md) | 1219 B | Indexed module placement |
-| [NiCE-Fusion P0](fusion/producer/README.md) | 952 B | Experimental named-module producer |
-| [NiCE-Fusion P1](fusion/producer/indexed/README.md) | 1050 B | Checked sorted-index name resolution |
-| [NiCE-Fusion P2](fusion/producer/sort/README.md) | 1295 B | Native disk index construction |
+| Tool | Purpose | Host |
+|---|---|---|
+| [G0](genesis/seed/README.md) | Strict streaming HEX to bytes; 250 B Linux x64 | Linux x64/ARM64, Windows x64 |
+| [Fast](genesis/fast/README.md) / [SIMD](genesis/simd/README.md) | Buffered or SSE2 HEX decoding | Linux x64 |
+| [Unified NAS](unified/README.md) | Compact assembler; 3536 B | Linux x64 |
+| [F1-C](fused/compact/README.md), [F2-Sparse](fused/sparse/README.md), [U0](fusion/direct/README.md) | Alternative assembler profiles | Linux x64 |
+| [P0](fusion/producer/README.md), [P1](fusion/producer/indexed/README.md), [P2](fusion/producer/sort/README.md) | Named modules, index resolution and construction | Linux x64 |
+| [L1](fusion/modules/README.md) / [L0](fusion/link/README.md) | Flat-image layout and relocations | Linux x64 |
+| [NiCE-Adaptive](adaptive/README.md) / [A2](adaptive/blocks/README.md) | Checked lossless record encoding/decoding | Linux x64 |
 
-Minimal + Unified = **3786 bytes**. F1-C remains the compact binary NAS profile; F2 is optional. Sizes are executable bytes, not RAM. NAS hosts: Linux x86-64; supported target subsets: x86-64 and AArch64. Seed also runs on Linux ARM64 and Windows x64.
+NAS encodes supported x86-64/AArch64 instructions. These tools can be used independently for bootstrap, binary generation and flat images; they are not a full language compiler, OS or ELF/COFF object linker. Native executable sizes exclude OS memory and working buffers.
+
+## Quick start
+
+Download a matching binary from Releases when available, or materialize the canonical HEX with an independently trusted byte writer. Linux x64 example:
 
 ```sh
-# Initial materialization with an independently trusted HEX writer:
 python3 -c "from pathlib import Path; Path('g0').write_bytes(bytes.fromhex(Path('genesis/seed/x86_64-linux.hex').read_text()))"
 chmod +x g0
 ./g0 < unified/x86_64-linux.hex > nas
@@ -42,80 +38,25 @@ cmp nas nas-rebuilt
 ./nas a < examples/memory42-x64.nas3 > machine.bin
 ```
 
-No heap, libc or mandatory external compiler in the native path after initial materialization. Canonical HEX/NAS sources are reproduced byte-for-byte; readable assembly, Python and external assembler oracles are for independent audit.
+NAS modes 0–3 expose individual stages; a composes them. All current NAS profiles retain a 64 KiB intermediate limit and 256 numeric labels. Use binary module tooling for larger preassembled payloads. Stage outputs are provisional until success; never overwrite a valid artifact on failure. Component READMEs specify exact input, output, budget and status contracts.
 
-## Performance
+## NiCE and scaling
 
-Selected same-output medians (ms); see [methodology and competitor comparisons](docs/BENCHMARKS.md).
+NiCE (Niron Cardinality Encoding) selects exact representations by cardinality and measured processing costs. Dense16 is used in F1-C, sparse records in F2, and U0 avoids generated HEX at both upper-stage boundaries. Adaptive A0/A1 selects whole-stream formats; A2 can select per 256-record block. [Format comparison and research](docs/NICE.md) · [Adaptive contracts](docs/NICE_ADAPTIVE.md).
 
-| Decoder | ELF | Dense HEX, 1 MiB |
-|---|---:|---:|
-| Stage0 hex0 | 229 B | 994.87 |
-| Minimal | 250 B | 1002.00 |
-| Fast | 319 B | 17.52 |
-| GNU basenc 9.7 | 59816 B | 7.67 |
+P2 constructs a sorted index in the staged output, P1 resolves names, L1 places modules, and L0 applies relocations. P0 is a compact independent resolver. This path has been tested with more than 64 KiB and 10,000 symbols/relocations. Fixed explicit scratch memory does not imply a bound on OS page cache or application memory.
 
-Separate five-run test: SIMD 6.105 ms, Fast 15.610 ms, GNU basenc 8.497 ms. Formatted input favored Fast. Different grammars, runtime dependencies and measurement runs; no record or universal speed claim.
+```sh
+./nice-sort < named.bin 1<> indexed.bin
+./nice-indexed < indexed.bin > modules.bin
+./nice-layout < modules.bin > manifest.bin
+./nice-link < manifest.bin > image.bin
+```
 
-| Full NAS profile | ELF | Minimal + profile |
-|---|---:|---:|
-| Original stages | 4827 B | 5077 B |
-| Archived compact stages | 4701 B | 4951 B |
-| Unified | 3536 B | 3786 B |
-| Archived F1 | 3659 B | 3909 B |
-| F1-C | 3636 B | 3886 B |
-| F2-Sparse | 3842 B | 4092 B |
-| NiCE-Fusion U0 | 3913 B | 4163 B |
+Run in a new private staging directory with an empty read/write index file; publish only if every stage returns success. See the tool contracts for binary formats. Executable formats and typed IR are handled by [Niron SDO / Crystal](https://github.com/luwn-dev/Niron-SDO).
 
-## NiCE — Niron Cardinality Encoding
+## Verification and documentation
 
-Exact, lossless representation selection by state cardinality, context and measured processing cost. For 5376 independent alternatives, 13 bits is the minimum fixed record width; it is not the minimum for variable-length or block streams.
+After the initial seed, the native path needs no hosted compiler or heap allocator. Canonical HEX/NAS sources, independent assembly audits and native CI verify the images. [Technical reference](docs/README.md) · [Benchmarks](docs/BENCHMARKS.md) · [Changelog](CHANGELOG.md) · [Roadmap](https://github.com/luwn-dev/.github/blob/main/ROADMAP.md).
 
-| Method | Encoded bits / record* | Status |
-|---|---:|---|
-| Dense16 (F1) | 16 | Active binary NAS |
-| NiCE-8 | 8 | Raw-only context |
-| NiCE-13 | 13 | Experimental split planes |
-| NiCE-E | 8/16/24 | Experimental escape code |
-| NiCE-P | 9/14 | Native research kernel |
-| NiCE-M8 | 9 + 8p | Native sparse-mask kernel |
-| NiCE-B5/64 | 12.8 | Native base-21 block kernel |
-| NiCE-B5/62 | 12.4 | Exact theoretical block width |
-| Balanced prefix | 9/13/14 | Theoretical candidate |
-
-*p is the nonzero-category fraction; full groups, before frame/tail overhead. See [individual comparisons and proofs](docs/NICE.md), [native codec measurements](docs/NICE_BLOCKS.md), and [computational bounds](docs/COMPUTATIONAL_BOUNDS.md).
-
-## NiCE-Fusion and scalability
-
-The F3 successor direction is **NiCE-Fusion**. U0 bypasses generated HEX at both upper NAS boundaries, preserving public modes and virtual capacity. It remains optional. Link L0 removes fixed 64 KiB / 256-symbol caps for a prelaid binary image, with 4 KiB transfer buffer and explicit output budget. Verified 1 MiB, 10001 symbols, 10000 fixups; native cross-region call. NAS source limits remain. Full object linking, expanded ISA, debug information and complete elimination of textual tokens are still planned.
-
-Genesis is a bootstrap and binary tooling layer, not a complete commercial application compiler. [Scaling roadmap](docs/SCALING.md) · [Niron SDO](https://github.com/luwn-dev/Niron-SDO).
-
-[Native L1](fusion/modules/README.md) places indexed flat modules and
-feeds L0 using fixed scratch space. [P0](fusion/producer/README.md)
-resolves names into L1 indices with fixed scratch, but quadratic search.
-[P1](fusion/producer/indexed/README.md) verifies a supplied sorted index
-and resolves names in O(S + R log(1+S)) name operations. [P2](fusion/producer/sort/README.md)
-constructs the index natively in the required output file with fixed memory;
-P2+P1 includes sorting and resolution in O((S+R) log(1+S)) name operations.
-Crystal still needs a verified IR emitter; the native P0/L1/L0 chain is
-an experimental flat-image path, not a general compiler.
-
-## Repository
-
-- `genesis/` — seeds and independent NAS stages.
-- `unified/`, `fused/compact/`, `fused/sparse/`, `fusion/` — current assembler and scaling profiles.
-- `research/` — optional codecs; `archive/` — superseded images and comparison baselines.
-- `docs/`, `examples/`, `tests/` — contracts, reproducible examples and audit.
-- [History](CHANGELOG.md) · [Archive](archive/README.md).
-
-## NiCE-Adaptive
-
-| Stage | Encoder | Decoder | Purpose |
-|---|---:|---:|---|
-| A0/A1 | 1026 B | 808 B | Exact whole-stream selection and strict decoding |
-| A2 | 1199 B | 878 B | Per-256-record selection with global fallback |
-
-A2 never exceeds the smallest allowed global frame under size-first selection. On clustered synthetic input: 31358 → 28711 B; no universal speedup or reserved-memory reduction claimed. A0 also supports supplied cost estimates. Not integrated into the default NAS hot path.
-
-[Adaptive contracts and measurements](docs/NICE_ADAPTIVE.md) · [A2](adaptive/blocks/README.md).
+Historical comparison fixtures in archive/ are not release tools.
