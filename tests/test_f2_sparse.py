@@ -23,6 +23,29 @@ def main():
         image=(folder/"audit").read_bytes()
         tool=materialize(folder/"sparse",image)
         print("F2_SIZE",len(image),flush=True)
+        print("F2_HEX",image.hex(),flush=True)
+        import re
+        symbols=sp.check_output(["nm","-n",str(folder/"audit.o")],text=True)
+        cutoff=int(next(l.split()[0] for l in symbols.splitlines() if l.endswith(" n1_table")),16)
+        disasm=sp.check_output(["objdump","-d","-Mintel","--insn-width=16","--start-address=120",str(folder/"audit.o")],text=True)
+        fixes=[]
+        for line in disasm.splitlines():
+            m=re.match(r"\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(.*)",line)
+            if not m:
+                continue
+            a=int(m[1],16)
+            if a>=cutoff:
+                break
+            raw=bytes.fromhex(m[2])
+            op=m[3]
+            target=re.search(r"\b([0-9a-f]+) <[^>]+>",op)
+            if target and (re.match(r"(j\w+|call)\s",op) or "rip+" in op):
+                dest=int(target[1],16)
+                w=1 if len(raw)==2 else 4
+                p=a+len(raw)-w
+                assert int.from_bytes(image[p:p+w],"little",signed=True)==dest-p-w
+                fixes.append(f"{p:x}:{w}:{dest:x}")
+        print("F2_FIXUPS"," ".join(fixes),flush=True)
         rng=random.Random(826)
         cases=0
         def compare(data):
@@ -62,13 +85,22 @@ def main():
             with open("/dev/full","wb") as full:
                 assert sp.run([str(tool),mode],input=b"00",stdout=full,timeout=10).returncode==1
         print("F2_CASES",cases,flush=True)
-        for name,data in {
+        workloads={
             "raw":b"00 "*21845,
             "mnemonic":b"ret "*16384,
             "mixed":b"x64.movi:r0,000000000000002a x64.st:r0,r4,00000000 x64.add:r0,r1\n"*512+b"ret",
             "jumps":b":a "+b"jmp:a "*8192,
             "arm":b":a "+b"00 00 00 00 a64.b:a "*1500,
-        }.items():
+        }
+        for directory in ("unified","fused/compact","adaptive/blocks","adaptive/blocks/decode"):
+            source=(ROOT/directory/"x86_64-linux.nas0").read_bytes()
+            # Convert numeric labels to equivalent named labels for NAS1.
+            named=re.sub(rb"@([0-9a-f]{2})\b",rb":L\1",source)
+            named=re.sub(rb"([!%&])([0-9a-f]{2})\b",rb"\1L\2",named)
+            expected=bytes.fromhex((ROOT/directory/"x86_64-linux.hex").read_text())
+            assert run(base,named)==run(tool,named)==(0,expected)
+            workloads["real_"+directory.replace("/","_")]=named
+        for name,data in workloads.items():
             expected=run(base,data)
             assert expected[0]==0
             samples={"base":[],"sparse":[]}

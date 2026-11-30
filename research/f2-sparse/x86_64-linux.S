@@ -677,6 +677,16 @@ output:
 numeric_start:
     mov rbp,rbx
     mov r13,[rbx+139288]
+    cmp byte ptr [rbp+139281],0
+    je numeric_setup
+    lea rax,[r13+65536]
+    cmp rax,[rbp+139312]
+    jne numeric_setup
+    mov rsi,r13
+    mov rdx,r12
+    sub rdx,rsi
+    jmp write_more
+numeric_setup:
     mov r14,[rbx+139296]
     lea r15,[rbx+131088]
     mov rdi,r15
@@ -737,24 +747,30 @@ b0_token:
     je b0_end
     sub rbx,4
     movzx edx,word ptr [rbx]
+    test r10d,r10d
+    jnz b0_skip_gap
     call b0_gap
+b0_skip_gap:
+    mov r9d,edx
     mov al,[rbx+3]
     jmp b0_dispatch
 b0_end:
     mov edx,[rbp+139308]
+    test r10d,r10d
+    jnz b0_final
     call b0_gap
+b0_final:
+    mov r9d,edx
     jmp n0_pass_end
 b0_gap:
-    test r10d,r10d
-    jnz b0_position
     mov ecx,edx
     sub ecx,r9d
+    jz b0_position
     mov rsi,[rbp+139320]
     lea rdi,[r14+r9]
     rep movsb
     mov [rbp+139320],rsi
 b0_position:
-    mov r9d,edx
     ret
 n0_comment:
     cmp rbx,r12
