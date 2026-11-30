@@ -85,3 +85,34 @@ G0/NAS chain totals 4951 B, but the roles, macro and linker support
 and full compiler scope differ. [GNU as](https://sourceware.org/binutils/docs/as.html)
 and [NASM](https://www.nasm.us/doc/nasm01.html) are feature-rich general
 assemblers; no claim that Genesis replaces them.
+
+### Extended same-output pipeline measurements
+
+[CI run 46367780105](https://github.com/LuwnFM/Niron-Genesis/actions/runs/46367780105),
+seven-run medians including process startup and I/O. The full pipeline
+assembles 128 or 512 repetitions of movabs rax,42; store rax at rsp+0
+with disp32; add rax,rcx; followed by ret. GNU as receives the equivalent
+Intel-syntax assembly with forced disp32 and objcopy extracts .text.
+All outputs equal the independently specified 2689/10753 machine bytes.
+No claim of equivalent source language breadth.
+
+| Full pipeline | 128 | 512 |
+|---|---:|---:|
+| Original NAS | 1.3069 ms | 2.5039 ms |
+| Compact NAS | 1.3244 ms | 2.4439 ms |
+| GNU as + objcopy | 3.1756 ms | 4.2351 ms |
+
+| Stage | Original (128) | Compact (128) | Original (512) | Compact (512) |
+|---|---:|---:|---:|---:|
+| NAS3 | 0.2761 | 0.3524 | 0.4104 | 0.3503 |
+| NAS2 | 0.2811 | 0.2819 | 0.3843 | 0.4473 |
+| NAS1 | 0.6069 | 0.5708 | 1.2509 | 1.2511 |
+| NAS0 | 0.3378 | 0.3380 | 0.3802 | 0.4050 |
+
+Stage-wise times in ms are medians on identical intermediate input,
+measured independently; their sum need not equal the full pipeline
+median. Submillisecond differences can reflect process startup and host
+load. This shows a size benefit, not a consistent speed benefit.
+Rel32 control in the same CI: original 1.5646/1.5318 ms,
+compact 1.5298/1.5562 ms, GNU as + objcopy 3.4096/7.3751 ms
+(1024/8192 jumps). All jobs passed.

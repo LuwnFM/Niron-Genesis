@@ -130,8 +130,17 @@ NASM cover much larger instruction sets and object formats. Helix's
 published five bootstrap rungs total 4423 B (different functionality).
 No full functional equivalence or world-record claim.
 
-The full NAS chain also has a measured benchmark; see
-[methodology and all medians](docs/BENCHMARKS.md). Reproduce with
+A separate CI run measured the whole mixed-instruction pipeline
+(NAS3 → NAS2 → NAS1 → NAS0) against GNU as + objcopy:
+
+| Repetitions of movabs/store/add | 128 | 512 |
+|---|---:|---:|
+| Original NAS chain | 1.3069 ms | 2.5039 ms |
+| Compact NAS chain | 1.3244 ms | 2.4439 ms |
+| GNU as + objcopy | 3.1756 ms | 4.2351 ms |
+
+Seven-run CI medians, identical 2689/10753-byte outputs; see
+[methodology, per-stage medians and all results](docs/BENCHMARKS.md). Reproduce with
 `python tests/benchmark_nas.py` (optionally `--stage0-hex1 /path/to/hex1`).
 
 ## Where Genesis fits
