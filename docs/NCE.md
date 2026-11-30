@@ -91,3 +91,7 @@ few-cycle implementation. Exact block geometry (8 records = 104 bits)
 does not prove a vector instruction count. Choose NCE only where total
 image/workspace/time benefit is established. No new dependency on an
 external decompressor in the trusted seed.
+
+## Block and entropy research
+
+[Native prefix, sparse mask and base-21 block experiments](NCE_BLOCKS.md) compare exact encoded lengths and isolated kernel timings. F1-C remains unchanged; no untrusted wire parser or whole-pipeline benefit is established.

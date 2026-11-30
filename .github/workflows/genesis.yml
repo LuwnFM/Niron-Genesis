@@ -67,3 +67,7 @@ jobs:
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
         run: python tests/test_nce_compact.py
+      - name: Experimental NCE block and prefix kernels
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_nce_codecs.py

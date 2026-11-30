@@ -129,7 +129,7 @@ representation limits, physical cost models and CPU-specific selection.
 skips impossible mnemonic matches. Raw and mixed input are faster
 in the measured workload; 13-bit relocation packing remains experimental
 (3806 B) and does not reduce reserved stack yet.
-[Proofs, tradeoffs and measured medians](docs/NCE.md).
+[Proofs, tradeoffs and measured medians](docs/NCE.md). Optional [block and prefix research](docs/NCE_BLOCKS.md) compares 9/14-bit, sparse-mask and base-21 native kernels without changing the trusted chain.
 
 ## Performance
 
