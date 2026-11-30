@@ -19,7 +19,7 @@ def main():
         old, new = [], []
         for i, directory in enumerate(DIRS):
             original = ROOT/"genesis"/directory/"x86_64-linux"
-            compact = ROOT/"optimized"/directory/"x86_64-linux"
+            compact = ROOT/"archive/optimized"/directory/"x86_64-linux"
             a = execute(seed, original.with_suffix(".hex").read_bytes())
             b = execute(seed, compact.with_suffix(".hex").read_bytes())
             assert len(b) == SIZES[i] and len(b) < len(a)
@@ -38,7 +38,7 @@ def main():
             return b
 
         for i,directory in enumerate(DIRS):
-            source=(ROOT/"optimized"/directory/"x86_64-linux.nas0").read_bytes()
+            source=(ROOT/"archive/optimized"/directory/"x86_64-linux.nas0").read_bytes()
             expected=new[i].read_bytes()
             assert compare(0,source)==(0,expected)
             # Numeric labels -> names, then feed through all applicable stages.

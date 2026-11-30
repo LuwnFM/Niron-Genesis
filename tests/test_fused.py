@@ -14,7 +14,7 @@ def run(path, data, mode=None):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
-        src=ROOT/"fused/x86_64-linux"
+        src=ROOT/"archive/f1/x86_64-linux"
         sp.run(["as","--64","-o",str(folder/"audit.o"),str(src.with_suffix(".S"))],check=True)
         sp.run(["objcopy","-O","binary","-j",".text",str(folder/"audit.o"),str(folder/"audit")],check=True)
         assert not sp.check_output(["nm","-u",str(folder/"audit.o")],text=True).strip()
@@ -29,7 +29,7 @@ def main():
             assert run(tool,src.with_suffix(".nas0").read_bytes(),"0")==(0,binary)
             tool=materialize(folder/f"rebuilt{i}",binary)
         stages=[materialize(folder/f"nas{i}",bytes.fromhex(
-            (ROOT/"optimized"/d/"x86_64-linux.hex").read_text()))
+            (ROOT/"archive/optimized"/d/"x86_64-linux.hex").read_text()))
             for i,d in enumerate(("assembler","nas1","nas2","nas3"))]
         for mode in ("", "4", "00", "A", "asm"):
             assert run(tool,b"",mode)==(2,b"")

@@ -6,7 +6,7 @@ import struct
 import subprocess as sp
 import tempfile
 
-from test_nce_codecs import reference
+from test_nice_codecs import reference
 from test_g1c import ROOT, materialize
 
 SRC=ROOT/"adaptive/x86_64-linux"

@@ -1,7 +1,6 @@
 # NiCE-Adaptive — Niron Cardinality Encoding, adaptive selection
 
-NiCE-Adaptive is the adaptive extension of NCE, not a replacement name
-for historical NCE experiments. For a finite candidate set F, exact
+NiCE-Adaptive is the adaptive extension of NiCE (Niron Cardinality Encoding). For a finite candidate set F, exact
 encoded lengths L_f(x), admissibility predicates A_f(x), budget B, and
 externally calibrated cost estimates T_f(x), define:
 
@@ -35,7 +34,7 @@ length and rank validation and initialized guard bytes for prefix loads. Next
 compare encode+decode+conversion cost against F1-C on actual NAS
 traces, not just synthetic density. Measure per CPU; carry cost model
 provenance and avoid assuming any one format always fastest. Evaluate
-NCE-13, balanced prefix and sparse rank planes if their total cost
+NiCE-13, balanced prefix and sparse rank planes if their total cost
 improves. Compile-time SDO specialization should erase format choice
 where static context proves it; retain an operational tag if mixed
 runtime formats need one. Integrate with 6D Law/8D Goal/0D Crystal
@@ -43,7 +42,7 @@ only after semantic and budget checks; do not claim that A0 already
 implements these SDO dimensions.
 
 See [A0 protocol and native implementation](../adaptive/README.md),
-[NCE experiments](NCE.md) and [block research](NCE_BLOCKS.md).
+[NiCE experiments](NICE.md) and [block research](NICE_BLOCKS.md).
 
 ## A1 validation
 

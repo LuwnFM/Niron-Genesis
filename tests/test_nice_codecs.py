@@ -9,7 +9,7 @@ import tempfile
 import time
 
 ROOT=Path(__file__).resolve().parents[1]
-SRC=ROOT/"research/nce-codecs/x86_64-linux"
+SRC=ROOT/"research/nice-codecs/x86_64-linux"
 MODES=("prefix","mask","block")
 SYMBOLS={"prefix_encode":(0,119),"prefix_decode":(119,102),
          "mask_encode":(221,97),"mask_decode":(318,87),

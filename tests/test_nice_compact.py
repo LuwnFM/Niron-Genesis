@@ -1,4 +1,4 @@
-"""NCE candidates: independent finite model and native exact differential tests."""
+"""NiCE candidates: independent finite model and native exact differential tests."""
 from itertools import product
 from pathlib import Path
 import random
@@ -45,7 +45,7 @@ def prove():
     assert len(codes)==5376
     for code in codes:
         assert all(code[:i] not in codes for i in range(1,len(code)))
-    print("NCE proof: 43008 rank/value/phase cases, prefix-free escape, exact bounds",flush=True)
+    print("NiCE proof: 43008 rank/value/phase cases, prefix-free escape, exact bounds",flush=True)
 
 def build(folder,profile):
     src=ROOT/"fused/compact/x86_64-linux"
@@ -62,7 +62,7 @@ def build(folder,profile):
     p=sp.run([str(seed)],input=src.with_suffix(".hex").read_bytes(),
              capture_output=True,check=True,timeout=15)
     assert p.stdout==binary
-    print("NCE_SIZE",profile,len(binary),flush=True)
+    print("NiCE_SIZE",profile,len(binary),flush=True)
     tool=materialize(folder/profile,binary)
     for i in range(3):
         status,rebuilt=run(tool,src.with_suffix(".nas0").read_bytes(),"0")
@@ -74,7 +74,7 @@ def main():
     prove()
     with tempfile.TemporaryDirectory() as tmp:
         folder=Path(tmp)
-        f1=materialize(folder/"f1",bytes.fromhex((ROOT/"fused/x86_64-linux.hex").read_text()))
+        f1=materialize(folder/"f1",bytes.fromhex((ROOT/"archive/f1/x86_64-linux.hex").read_text()))
         tools={p:build(folder,p) for p in ("headers",)}
         cases=0
         def compare(data):
@@ -146,7 +146,7 @@ def main():
             for mode in ("0","1","2","3","a"):
                 with open("/dev/full","wb") as full:
                     assert sp.run([str(tool),mode],input=b"00",stdout=full,timeout=15).returncode==1
-        print("NCE_CASES",cases,flush=True)
+        print("NiCE_CASES",cases,flush=True)
         workloads={
             "raw":b"00 "*21845,
             "mnemonic":b"ret "*16384,
@@ -168,7 +168,7 @@ def main():
                     assert run(paths[p],data)==expected
                     times[p].append((time.perf_counter_ns()-t)/1e6)
             for p,values in times.items():
-                print("NCE_BENCH",name,p,round(statistics.median(values),5),flush=True)
+                print("NiCE_BENCH",name,p,round(statistics.median(values),5),flush=True)
 
 if __name__=="__main__":
     main()

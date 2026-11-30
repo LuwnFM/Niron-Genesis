@@ -26,7 +26,7 @@ def main():
         assert run(seed,src.with_suffix(".hex").read_bytes())==(0,binary)
         tool=materialize(folder/"unified",binary)
         stages=[materialize(folder/f"nas{i}",bytes.fromhex(
-            (ROOT/"optimized"/d/"x86_64-linux.hex").read_text()))
+            (ROOT/"archive/optimized"/d/"x86_64-linux.hex").read_text()))
             for i,d in enumerate(("assembler","nas1","nas2","nas3"))]
         canonical=src.with_suffix(".nas0").read_bytes()
         assert run(stages[0],canonical)==(0,binary)

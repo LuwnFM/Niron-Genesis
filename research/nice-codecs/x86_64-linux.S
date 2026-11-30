@@ -90,7 +90,7 @@ prefix_decode:
     add rax,rdi
     ret
 .size prefix_decode,.-prefix_decode
-/* NCE-M8: groups of up to 8. Flag byte, k payload bytes, one rank byte
+/* NiCE-M8: groups of up to 8. Flag byte, k payload bytes, one rank byte
    per flagged record. Tail k determined from record count. */
 .type mask_encode,@function
 mask_encode:
@@ -168,7 +168,7 @@ mask_decode:
     mov rax,rdi
     ret
 .size mask_decode,.-mask_decode
-/* NCE-B5/64: five payload bytes, base-21 category rank in 3 bytes.
+/* NiCE-B5/64: five payload bytes, base-21 category rank in 3 bytes.
    Fixed 8-byte block, zero padding in the final partial block. */
 .type block_encode,@function
 block_encode:

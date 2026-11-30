@@ -32,7 +32,7 @@ mask is a hard constraint. A budget is for the output, not workspace.
 s is the exact count of nonzero ranks, established by scanning all input.
 All frame sizes include a nine-byte header: format ID byte then n as
 little-endian u64. No size field, magic, version or checksum in A0;
-not a stable public wire format. The payload matches NCE_BLOCKS.md.
+not a stable public wire format. The payload matches NICE_BLOCKS.md.
 Partial tail groups are canonical; zero bit padding in prefix.
 The output encoder checks actual emitted length against selected size.
 Output is staged until validation and selection succeed.

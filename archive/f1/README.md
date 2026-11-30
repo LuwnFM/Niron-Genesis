@@ -1,6 +1,6 @@
-# NAS Fusion F1
+# NAS Fusion F1 (archived baseline)
 
-Optional native Linux x86-64 ELF, 3659 bytes (+123 versus Unified,
+Historical native Linux x86-64 ELF, 3659 bytes (+123 versus Unified,
 -1042 versus the four compact stages). Minimal + F1 = 3909 bytes.
 Explicit frame 139312 bytes + at most 24 bytes nested scratch. No heap,
 libc, dynamic loader or external assembler in the production path.
@@ -36,4 +36,4 @@ all three jobs green; 1282 differential input scenarios, five modes,
 
 These are single-environment measurements, not guaranteed improvements.
 The added 123 executable bytes may not be worthwhile for all profiles.
-See [NCB](../docs/COMPUTATIONAL_BOUNDS.md) for lower bounds and future work.
+See [NCB](../../docs/COMPUTATIONAL_BOUNDS.md) for lower bounds and future work.

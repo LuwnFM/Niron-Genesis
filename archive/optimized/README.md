@@ -1,6 +1,6 @@
 # Compact NAS profiles
 
-Optional compact machine images, keeping the original genesis/ stages
+Archived compact machine images, keeping the original genesis/ stages
 as regression references. All stages accept the same input/output contracts,
 including 64 KiB bounds, exact output, status codes, register/operand checks,
 symbols and relocation ranges.

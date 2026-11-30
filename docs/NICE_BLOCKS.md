@@ -1,4 +1,4 @@
-# NCE: block, prefix and contextual coding
+# NiCE: block, prefix and contextual coding
 
 ## Exact limits
 
@@ -12,7 +12,7 @@ included; block addressing is possible, but individual decoding costs
 more than direct fixed-stride access.
 
 Let t be a dense category rank 0..20 and v an 8-bit payload.
-NCE-B5 factors the Cartesian product: five payload bytes plus
+NiCE-B5 factors the Cartesian product: five payload bytes plus
 C=sum(t_i*21^(4-i)), where 0<=C<21^5=4084101<2^22.
 The 62-bit bound is achievable by this factorization. The measured
 B5/64 uses a 64-bit byte-aligned block (12.8 bits/record for full blocks)
@@ -39,11 +39,11 @@ not only arithmetic/ANS coding. See
 https://mathematical-tours.github.io/book/interactive/shannon-coding/
 and https://morrison-lab.github.io/ids/source-coding.html .
 
-NCE-M8 uses a flag byte, up to 8 payload bytes, then one rank byte
+NiCE-M8 uses a flag byte, up to 8 payload bytes, then one rank byte
 per set bit; size n+ceil(n/8)+s for n records and s markers.
 Full groups average 9+8p bits, smaller than dense16 when p<7/8
 (up to tail rounding). For random access, a block directory or scan
-is needed because block lengths vary. NCE-P beats ideal B5/62 at
+is needed because block lengths vary. NiCE-P beats ideal B5/62 at
 p<.68, and aligned B5/64 at p<.76, ignoring rounding. Known raw-only
 context needs eight bits; the context must be carried or proven.
 None of these formulas is a bound on complete native executable size.
@@ -51,7 +51,7 @@ None of these formulas is a bound on complete native executable size.
 ## Native microbenchmark
 
 Three optional kernels plus a dense16 copy reference are implemented
-in research/nce-codecs. All use trusted dense ranks, not F1 ASCII
+in research/nice-codecs. All use trusted dense ranks, not F1 ASCII
 tags; conversion/validation excluded. Local AMD EPYC 9V74, Linux
 x86-64, Python ctypes calls into native functions, 21 batches of 100
 calls per median; 21845 records, fixed random seed, warmed buffers,

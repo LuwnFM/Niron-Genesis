@@ -20,7 +20,7 @@ def main():
         tools={}
         for profile in ("genesis","optimized"):
             tools[profile]=[materialize(folder/f"{profile}-{i}",bytes.fromhex(
-                (ROOT/profile/d/"x86_64-linux.hex").read_text()))
+                (ROOT/("archive/optimized" if profile=="optimized" else profile)/d/"x86_64-linux.hex").read_text()))
                 for i,d in enumerate(("assembler","nas1","nas2","nas3"))]
         for n in (1024,8192):
             expected=b"".join(b"\xe9"+struct.pack("<i",-5*(i+1)) for i in range(n))

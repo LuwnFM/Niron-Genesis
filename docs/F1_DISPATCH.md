@@ -29,7 +29,7 @@ in full composition mode. Separate textual interfaces must remain exact.
 
 ## Native experiments
 
-[Research branch](https://github.com/LuwnFM/Niron-Genesis/tree/research/f1-dispatch)
+[Archived sources](../archive/research/README.md)
 commit 4c62f6d8c6bcc37a2d4a6693d0132390c40448c8.
 [Successful CI](https://github.com/LuwnFM/Niron-Genesis/actions/runs/46379474080).
 
@@ -63,6 +63,6 @@ process launch and pipe I/O, identical outputs and status checked:
 independent GNU/Clang register/immediate/memory encoding oracles.
 No consistent speed improvement established; one-byte string-profile
 reduction does not justify replacing the tested baseline yet. Keep
-the three candidates in the research branch; no canonical production
+the three candidates in the archive; no canonical production
 image or SDO import for them. Continue deeper pass fusion and actual
 relocation trace profiling instead of relying on instruction counts.

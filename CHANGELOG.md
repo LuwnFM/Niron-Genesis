@@ -16,7 +16,7 @@ Historical versions are not part of the current minimum toolchain.
 
 - F1 binary record fusion: 3659 B, virtual intermediate caps, buffer role exchange, packed mnemonic expansions. NCB research model and finite representation checks.
 
-- NCE research: compare 13-bit split planes, prefix encoding and packed table headers. Publish optional F1-C (3636 B), retain 16-bit internal records; document measured selection.
+- NiCE research: compare 13-bit split planes, prefix encoding and packed table headers. Publish optional F1-C (3636 B), retain 16-bit internal records; document measured selection.
 
 - NiCE-Adaptive A0: checked native selection and encoding across five representations, 1026-byte ELF, exact framed sizes and deterministic cost policy, canonical NAS0/HEX. No default-chain change.
 
@@ -25,3 +25,5 @@ Historical versions are not part of the current minimum toolchain.
 - NiCE-Adaptive A2: fixed-block size selection with global fallback and checked decoder, preserving A0/A1; canonical images and regression.
 
 - NAS F2-Sparse: optional 3842-byte profile, separate raw/event streams, raw-only fast path, second pass over events, real canonical-image benchmark. F1-C unchanged.
+
+- NiCE-Fusion Link L0: 937 B streaming prelaid relocation layer, tested beyond legacy 64 KiB/256-symbol caps. Archive historical seeds, standalone compact baselines and F1; rename NiCE documentation/code paths and retain regression tests.

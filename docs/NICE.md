@@ -1,6 +1,6 @@
-# Niron Cardinality Encoding (NCE)
+# NiCE — Niron Cardinality Encoding
 
-NCE is a project method for exact, context-aware representation
+NiCE is a project method for exact, context-aware representation
 selection using cardinality, cost and equivalence proofs. The
 fixed-width bound ceil(log2 N) is standard information theory,
 not a new theorem. Coverage and semantics are hard constraints.
@@ -17,7 +17,7 @@ category. A conversion is required to pack tags. F1 uses 16 bits;
 buffer holds 32768 16-bit records or 40329 13-bit records.
 But the NAS virtual text cap is unchanged: at most 21845 raw
 records, so the extra capacity does not admit more programs.
-For that maximum, F1 uses 43690 bytes, ideal dense NCE-13
+For that maximum, F1 uses 43690 bytes, ideal dense NiCE-13
 35499 bytes (including final byte rounding). The actual split-plane
 implementation reserves a full payload area and padded tag area in
 the existing buffer; it does not shrink the 139312-byte stack frame.
@@ -37,10 +37,10 @@ other byte >= ASCII '0'. Invalid raw tokens still reject.
 |---|---:|---|
 | F1 baseline | 3659 | 16-bit records, separate length fields |
 | F1-C (headers) | 3636 | 16-bit records, packed lengths, raw fast path |
-| NCE-13 planes | 3806 | 8-bit payload + 5-bit category plane; raw-only fast path |
-| NCE-E escape | 3642 | prefix code, 1 byte raw except FE, 2 for FE, 3 for marker |
+| NiCE-13 planes | 3806 | 8-bit payload + 5-bit category plane; raw-only fast path |
+| NiCE-E escape | 3642 | prefix code, 1 byte raw except FE, 2 for FE, 3 for marker |
 
-NCE-E has length r+f+3s for r raw records (including f literal FE)
+NiCE-E has length r+f+3s for r raw records (including f literal FE)
 and s marker records, compared with 2(r+s) for F1. It is smaller
 when f+s<r, equal at f+s=r, larger otherwise. Prefix-free on the
 5376 alternatives; no external decoder necessary for internal use.
@@ -54,7 +54,7 @@ finite category/value/bit-phase checks and a prefix-code check.
 All three jobs passed. Medians in milliseconds, 21 runs with shuffled
 profile order, exact byte/status comparisons, process startup and pipe I/O:
 
-| Workload | F1 | F1-C | NCE-13 | NCE-E |
+| Workload | F1 | F1-C | NiCE-13 | NiCE-E |
 |---|---:|---:|---:|---:|
 | 21845 raw bytes | 4.27109 | 0.86269 | 0.78506 | 0.88140 |
 | 16384 ret mnemonics | 1.10994 | 1.12589 | 1.08119 | 1.13348 |
@@ -67,10 +67,10 @@ Most of the gain comes from raw-token specialization shared by all
 three candidates, not 13-bit packing alone. F1-C improves image size
 and the measured raw/mixed workload times; ret and named-jump medians
 are slightly higher. Adopt F1-C as optional compact F1; keep F1 and
-Unified for comparison. NCE-13 and NCE-E remain in research/nce.
-NCE-13 is 170 bytes larger than F1-C and 147 larger than F1.
+Unified for comparison. NiCE-13 and NiCE-E are preserved as [archived source experiments](../archive/research/README.md).
+NiCE-13 is 170 bytes larger than F1-C and 147 larger than F1.
 It has useful raw-only specialization but no demonstrated reduction
-in reserved RAM or universal speed advantage. NCE-E is six bytes
+in reserved RAM or universal speed advantage. NiCE-E is six bytes
 larger than F1-C and has no consistent time benefit. Do not select
 either solely because individual records are smaller.
 
@@ -88,13 +88,13 @@ artifact semantics match; ordinary machine-code seed images are already
 8-bit bytes, not 13-bit records, so this is not compression of arbitrary
 ELF. SIMD packing is a future measured experiment, not a guaranteed
 few-cycle implementation. Exact block geometry (8 records = 104 bits)
-does not prove a vector instruction count. Choose NCE only where total
+does not prove a vector instruction count. Choose NiCE only where total
 image/workspace/time benefit is established. No new dependency on an
 external decompressor in the trusted seed.
 
 ## Block and entropy research
 
-[Native prefix, sparse mask and base-21 block experiments](NCE_BLOCKS.md) compare exact encoded lengths and isolated kernel timings. F1-C remains unchanged; no untrusted wire parser or whole-pipeline benefit is established.
+[Native prefix, sparse mask and base-21 block experiments](NICE_BLOCKS.md) compare exact encoded lengths and isolated kernel timings. F1-C remains unchanged; no untrusted wire parser or whole-pipeline benefit is established.
 
 ## F1-16 layout follow-up
 

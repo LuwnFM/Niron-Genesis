@@ -63,14 +63,14 @@ jobs:
       - name: Finite information and algebra bounds
         if: matrix.target == 'x86_64-linux'
         run: python tests/test_bounds.py
-      - name: NCE compact F1 canonical regression
+      - name: NiCE compact F1 canonical regression
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
-        run: python tests/test_nce_compact.py
-      - name: Experimental NCE block and prefix kernels
+        run: python tests/test_nice_compact.py
+      - name: Experimental NiCE block and prefix kernels
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
-        run: python tests/test_nce_codecs.py
+        run: python tests/test_nice_codecs.py
       - name: NiCE-Adaptive A0 exact selection and canonical audit
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
@@ -93,3 +93,6 @@ jobs:
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
         run: python tests/test_fusion_link.py
+      - name: Repository layout and archived source audit
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_repository_layout.py
