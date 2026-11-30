@@ -52,3 +52,7 @@ jobs:
         run: |
           python tests/test_nas_optimized.py
           python tests/benchmark_nas.py
+      - name: Unified NAS candidate audit and composition
+        if: matrix.target == 'x86_64-linux'
+        timeout-minutes: 5
+        run: python tests/test_unified.py
