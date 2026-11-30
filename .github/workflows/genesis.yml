@@ -60,3 +60,6 @@ jobs:
         if: matrix.target == 'x86_64-linux'
         timeout-minutes: 5
         run: python tests/test_fused.py
+      - name: Finite information and algebra bounds
+        if: matrix.target == 'x86_64-linux'
+        run: python tests/test_bounds.py

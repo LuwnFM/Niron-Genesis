@@ -114,6 +114,15 @@ Seven-run CI medians, identical output, startup and pipe I/O included.
 Intermediate text still exists; this is shared-kernel composition,
 not full single-pass fusion.
 
+## Binary fusion F1
+
+[Optional F1](fused/README.md) (3659 B) replaces the final internal HEX
+stream with typed binary records and swaps buffers without copying.
+NAS0–NAS3 standalone modes remain intact. Unified (3536 B) remains the
+smallest full profile. F1 is slightly faster in the measured workload;
+see [computational bounds](docs/COMPUTATIONAL_BOUNDS.md) for exact
+representation limits, physical cost models and CPU-specific selection.
+
 ## Performance
 
 **Measured medians, milliseconds; smaller is faster.** Local Linux x86-64,

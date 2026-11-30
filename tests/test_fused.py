@@ -19,31 +19,15 @@ def main():
         sp.run(["objcopy","-O","binary","-j",".text",str(folder/"audit.o"),str(folder/"audit")],check=True)
         assert not sp.check_output(["nm","-u",str(folder/"audit.o")],text=True).strip()
         binary=(folder/"audit").read_bytes()
-        print("FUSED_HEX",binary.hex(),flush=True)
-        print("FUSED_SIZE",len(binary),flush=True)
-        import re
-        symbols=sp.check_output(["nm","-n",str(folder/"audit.o")],text=True)
-        cutoff=int(next(l.split()[0] for l in symbols.splitlines() if l.endswith(" n1_table")),16)
-        disasm=sp.check_output(["objdump","-d","-Mintel","--insn-width=16","--start-address=120",str(folder/"audit.o")],text=True)
-        fixes=[]
-        for line in disasm.splitlines():
-            m=re.match(r"\s*([0-9a-f]+):\s+((?:[0-9a-f]{2} )+)\s*(.*)",line)
-            if not m:
-                continue
-            a=int(m[1],16)
-            if a>=cutoff:
-                break
-            raw=bytes.fromhex(m[2])
-            op=m[3]
-            target=re.search(r"\b([0-9a-f]+) <[^>]+>",op)
-            if target and (re.match(r"(j\w+|call)\s",op) or "rip+" in op):
-                dest=int(target[1],16)
-                w=1 if len(raw)==2 else 4
-                p=a+len(raw)-w
-                assert int.from_bytes(binary[p:p+w],"little",signed=True)==dest-p-w
-                fixes.append(f"{p:x}:{w}:{dest:x}")
-        print("FUSED_FIXUPS"," ".join(fixes),flush=True)
+        assert len(binary)==3659
+        seed=materialize(folder/"seed",bytes.fromhex(
+            (ROOT/"genesis/seed/x86_64-linux.hex").read_text()))
+        assert run(seed,src.with_suffix(".hex").read_bytes())==(0,binary)
+        assert bytes.fromhex(src.with_suffix(".hex").read_text())==binary
         tool=materialize(folder/"fused",binary)
+        for i in range(3):
+            assert run(tool,src.with_suffix(".nas0").read_bytes(),"0")==(0,binary)
+            tool=materialize(folder/f"rebuilt{i}",binary)
         stages=[materialize(folder/f"nas{i}",bytes.fromhex(
             (ROOT/"optimized"/d/"x86_64-linux.hex").read_text()))
             for i,d in enumerate(("assembler","nas1","nas2","nas3"))]
